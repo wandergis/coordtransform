@@ -51,8 +51,7 @@ https://wandergis.github.io/coordtransform/
 ```
 
 首次使用时在 GitHub 仓库 **Settings → Pages → Build and deployment** 中将 Source 设为
-**GitHub Actions**，然后运行 `Pages` workflow 即可。部署产物会把根目录的 `index.js`
-和 `lib/china-grid.js` 一起放到站点中，因此页面里的 `../index.js` 可以正常加载。
+**GitHub Actions**，然后运行 `Pages` workflow 即可。部署产物会把根目录的 `index.js`、`lib/china-grid.js` 放到站点中，并把地图页同时放到站点根路径（`/`）和 `/examples/`，因此这两个地址都可以直接访问，不会发生跳转。
 
 ### 数据文件上传与导出
 
