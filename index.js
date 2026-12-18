@@ -10,7 +10,7 @@
  * constants, their sources and the known limitations.
  *
  * Created by Wandergis on 2015-07-08.
- * Updated for the 3.0.0 release: out_of_china uses the adaptive China grid.
+ * Updated for the 3.0.0 release: public adaptive China grid predicate.
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
@@ -55,14 +55,15 @@
   var CHINA_GRID_CHILDREN = CHINA_GRID.children.split(',').map(Number);
 
   /**
-   * Root bounding box of the adaptive China grid (GCJ-02, 4 decimals).
-   * The grid replaces the legacy 73.66–135.05 / 3.86–53.55 rectangle.
+   * Legacy China rectangle retained for the original out_of_china behavior.
+   * Coordinate conversions use this rectangle so existing results stay stable.
+   * The adaptive grid has its own root bbox in CHINA_GRID.bbox.
    */
   var CHINA_BOUNDS = {
-    minLng: CHINA_GRID.bbox[0],
-    maxLng: CHINA_GRID.bbox[2],
-    minLat: CHINA_GRID.bbox[1],
-    maxLat: CHINA_GRID.bbox[3]
+    minLng: 73.66,
+    maxLng: 135.05,
+    minLat: 3.86,
+    maxLat: 53.55
   };
 
   // ---------------------------------------------------------------------------
@@ -194,12 +195,32 @@
   }
 
   /**
+   * Test whether a point is outside the legacy China rectangle.
+   * This is the original predicate used internally by coordinate conversions,
+   * so existing conversion behavior stays unchanged. For the adaptive grid
+   * predicate use `isInChina` (or the `coordtransform/china` subpath).
+   * @param {number|string} lng Longitude, decimal degrees.
+   * @param {number|string} lat Latitude, decimal degrees.
+   * @returns {boolean} `true` when the point is outside the rectangle.
+   */
+  function out_of_china(lng, lat) {
+    var x = toNumber(lng);
+    var y = toNumber(lat);
+    return !(
+      x > CHINA_BOUNDS.minLng &&
+      x < CHINA_BOUNDS.maxLng &&
+      y > CHINA_BOUNDS.minLat &&
+      y < CHINA_BOUNDS.maxLat
+    );
+  }
+
+  /**
    * Test whether a point is outside the adaptive China grid.
    * @param {number|string} lng Longitude, decimal degrees.
    * @param {number|string} lat Latitude, decimal degrees.
-   * @returns {boolean} `true` when the point is outside.
+   * @returns {boolean} `true` when the point is outside the grid.
    */
-  function out_of_china(lng, lat) {
+  function isOutOfChina(lng, lat) {
     return !isInChina(lng, lat);
   }
 
@@ -372,7 +393,7 @@
     out_of_china: out_of_china,
     isInChina: isInChina,
     contains: isInChina,
-    isOutOfChina: out_of_china,
+    isOutOfChina: isOutOfChina,
     getGridInfo: getGridInfo,
     constants: Object.freeze({
       PI: PI,

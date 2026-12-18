@@ -144,7 +144,7 @@ validation.offsetField = {
   minMeters: offsetMin,
   maxMeters: offsetMax,
   meanMeters: offsetSum / insideSamples.length,
-  note: 'Samples are uniformly distributed over the grid root bbox and filtered to points inside the adaptive grid.'
+  note: 'Samples are uniformly distributed over the legacy China rectangle and filtered to points inside it.'
 };
 
 // The legacy rectangle is no longer used by out_of_china; the grid boundary is

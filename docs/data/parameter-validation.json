@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T04:18:17.753Z",
+  "generatedAt": "2026-12-18T04:47:20.878Z",
   "runtime": {
     "node": "v22.22.0",
     "platform": "darwin"
@@ -31,31 +31,31 @@
   },
   "chinaBounds": {
     "value": {
-      "minLng": 73.5023,
-      "maxLng": 135.0957,
-      "minLat": 3.3971,
-      "maxLat": 53.5633
+      "minLng": 73.66,
+      "maxLng": 135.05,
+      "minLat": 3.86,
+      "maxLat": 53.55
     },
     "comparedWithPublishedExtremes": {
       "west": {
-        "code": 73.5023,
+        "code": 73.66,
         "reference": 73.5,
-        "paddingDegrees": 0.002300000000005298
+        "paddingDegrees": 0.1599999999999966
       },
       "east": {
-        "code": 135.0957,
+        "code": 135.05,
         "reference": 134.76889,
-        "paddingDegrees": 0.3268099999999947
+        "paddingDegrees": 0.2811100000000124
       },
       "south": {
-        "code": 3.3971,
+        "code": 3.86,
         "reference": 3.97389,
-        "paddingDegrees": -0.5767899999999999
+        "paddingDegrees": -0.11389000000000005
       },
       "north": {
-        "code": 53.5633,
+        "code": 53.55,
         "reference": 53.55,
-        "paddingDegrees": 0.013300000000000978
+        "paddingDegrees": 0
       }
     },
     "caveat": "A rectangle is not a national border. It includes parts of Mongolia, Russia, India, Kazakhstan and other neighbours."
@@ -105,58 +105,58 @@
     }
   ],
   "offsetField": {
-    "sampleCount": 44748,
+    "sampleCount": 100000,
     "totalBboxSamples": 100000,
-    "minMeters": 22.919685041357173,
-    "maxMeters": 696.9893250708611,
-    "meanMeters": 420.17112716910395,
-    "note": "Samples are uniformly distributed over the grid root bbox and filtered to points inside the adaptive grid."
+    "minMeters": 19.836277703441457,
+    "maxMeters": 709.4216660312823,
+    "meanMeters": 387.61306093750983,
+    "note": "Samples are uniformly distributed over the legacy China rectangle and filtered to points inside it."
   },
   "boundaryDiscontinuity": [],
   "inverse": {
-    "sampleCount": 44748,
+    "sampleCount": 100000,
     "oneStep": {
-      "meanMeters": 0.9210348265411794,
-      "p50Meters": 0.7351203591935616,
-      "p95Meters": 2.3407509775000634,
-      "p99Meters": 3.1853800463617934,
-      "maxMeters": 4.249921729196024,
+      "meanMeters": 0.8228496653054729,
+      "p50Meters": 0.6420277920150907,
+      "p95Meters": 2.1999780250013328,
+      "p99Meters": 3.129204118136078,
+      "maxMeters": 4.778351862246482,
       "cdf": [
         {
           "thresholdMeters": 0.01,
-          "percent": 0.1005631536604988
+          "percent": 0.135
         },
         {
           "thresholdMeters": 0.05,
-          "percent": 1.5196209886475374
+          "percent": 2.236
         },
         {
           "thresholdMeters": 0.1,
-          "percent": 4.941002949852508
+          "percent": 6.569
         },
         {
           "thresholdMeters": 0.25,
-          "percent": 17.6410118887995
+          "percent": 20.813000000000002
         },
         {
           "thresholdMeters": 0.5,
-          "percent": 35.878698489317955
+          "percent": 40.354
         },
         {
           "thresholdMeters": 1,
-          "percent": 62.30893000804505
+          "percent": 69.06
         },
         {
           "thresholdMeters": 2,
-          "percent": 90.70349512827389
+          "percent": 93.078
         },
         {
           "thresholdMeters": 3,
-          "percent": 98.4669705908644
+          "percent": 98.729
         },
         {
           "thresholdMeters": 4,
-          "percent": 99.97765263251989
+          "percent": 99.89
         },
         {
           "thresholdMeters": 5,
@@ -165,11 +165,11 @@
       ]
     },
     "exact": {
-      "meanMeters": 2.4792119670000788e-8,
-      "p50Meters": 7.362205412085363e-9,
-      "p95Meters": 1.0484448431173665e-7,
-      "p99Meters": 2.445052746813422e-7,
-      "maxMeters": 5.416964194725686e-7,
+      "meanMeters": 2.339987233763582e-8,
+      "p50Meters": 6.543828696370419e-9,
+      "p95Meters": 1.0103512970608903e-7,
+      "p99Meters": 2.3817201313298641e-7,
+      "maxMeters": 5.400729553057649e-7,
       "cdf": [
         {
           "thresholdMeters": 0.01,
@@ -217,7 +217,7 @@
   },
   "bd09RoundTrip": {
     "sampleCount": 100000,
-    "meanMeters": 0.05730308948389378,
-    "maxMeters": 0.22008446052322433
+    "meanMeters": 0.057663376218184854,
+    "maxMeters": 0.22219182288241301
   }
 }

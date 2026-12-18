@@ -6,8 +6,8 @@
 之间转换坐标，并提供基于自适应 bbox 网格的快速中国范围点判定。库没有运行时依赖，
 支持 CommonJS、ESM、浏览器 UMD 和 TypeScript 类型声明。
 
-> **3.0.0 变更**：`out_of_china` 和坐标转换使用的中国范围判断，已由旧的矩形改为
-> 自适应网格。旧矩形边界附近和部分海域的转换结果可能与 2.x 不同，详见
+> **3.0.0 变更**：新增基于自适应网格的中国范围点判定接口（`isInChina` /
+> `coordtransform/china`）。原有 `out_of_china` 矩形和坐标转换行为保持不变，详见
 > [CHANGELOG.md](CHANGELOG.md)。
 
 ## 一眼看懂
@@ -88,15 +88,16 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 | `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | GCJ-02 → WGS-84；固定点迭代数值逆                                  |
 | `wgs84tobd09(lng, lat)`                                       | WGS-84 → BD-09，经 GCJ-02 中转                                     |
 | `bd09towgs84(lng, lat)`                                       | BD-09 → WGS-84，经 GCJ-02 中转，使用一步近似逆                     |
-| `out_of_china(lng, lat)`                                      | 判断是否在自适应中国网格之外                                       |
+| `out_of_china(lng, lat)`                                      | 坐标转换使用的旧中国矩形判断                                       |
 | `isInChina(lng, lat)` / `contains(lng, lat)`                  | 判断是否在自适应中国网格之内                                       |
-| `isOutOfChina(lng, lat)`                                      | `out_of_china` 的别名                                              |
+| `isOutOfChina(lng, lat)`                                      | `isInChina` 的逆判断（自适应网格）                                 |
 | `getGridInfo()`                                               | 网格 bbox、深度、叶子数、九段线填充元数据和校验和                  |
 | `constants`                                                   | 只读的 `PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS` |
 
 ## 中国范围点判定
 
-同一份网格可以从主包或可选的 `coordtransform/china` 子路径使用：
+自适应网格判定可以从主包或可选的 `coordtransform/china` 子路径使用；它与坐标转换
+使用的旧矩形 `out_of_china` 相互独立：
 
 ```js
 const { isInChina, contains, isOutOfChina, getGridInfo } = require('coordtransform/china');
@@ -127,8 +128,8 @@ getGridInfo().leafCount; // 299
 
 ### WGS-84 → GCJ-02：偏移量不是误差
 
-WGS-84 转 GCJ-02 会施加一个有意的非线性偏移。在网格覆盖范围内采样 44,748 个点，
-偏移量为 **22.92–696.99 m**，均值 **420.17 m**。这是 GCJ-02 相对 WGS-84 的坐标偏移，
+WGS-84 转 GCJ-02 会施加一个有意的非线性偏移。在旧矩形范围内采样 100,000 个点，
+偏移量为 **19.84–709.42 m**，均值 **387.61 m**。这是 GCJ-02 相对 WGS-84 的坐标偏移，
 不是转换误差；同一地点在两套坐标系下的经纬度本来就相差数百米。
 
 GCJ-02 和 BD-09 没有公开的官方算法规范。本库实现的是社区广泛使用的反推公式，
@@ -139,18 +140,19 @@ GCJ-02 和 BD-09 没有公开的官方算法规范。本库实现的是社区广
 
 | 操作                             |         平均 |          P95 |         最大 | 说明                                                     |
 | -------------------------------- | -----------: | -----------: | -----------: | -------------------------------------------------------- |
-| `gcj02towgs84Approx`（一步近似） |      0.921 m |      2.341 m |      4.250 m | 将逆变换结果再次正变换后，与输入 GCJ-02 点的距离         |
-| `gcj02towgs84Iterative`          | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点数值逆；默认 `maxIterations=10`、`tolerance=1e-9°` |
-| `gcj02tobd09` → `bd09togcj02`    |      0.057 m |            — |      0.220 m | BD-09 往返误差                                           |
+| `gcj02towgs84Approx`（一步近似） |      0.823 m |      2.200 m |      4.778 m | 将逆变换结果再次正变换后，与输入 GCJ-02 点的距离         |
+| `gcj02towgs84Iterative`          | 2.3 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点数值逆；默认 `maxIterations=10`、`tolerance=1e-9°` |
+| `gcj02tobd09` → `bd09togcj02`    |      0.058 m |            — |      0.222 m | BD-09 往返误差                                           |
 
 一步近似残差在高纬度地区更大，因为经度方向每度对应的地面距离随 `cos(纬度)` 减小。
 需要亚米级一致性时使用 `gcj02towgs84Iterative`；默认值仍是快速的一步近似公式。
 
 ### 中国范围网格
 
-从 3.0.0 起，`out_of_china` 和坐标转换中的 GCJ-02 范围判断使用自适应网格，不再使用
-旧矩形。网格是粗粒度外包近似，优先保证速度和连续覆盖，不应把它当作精确国界。
-详细校验见 [docs/accuracy.md](docs/accuracy.md) 和 [docs/parameters.md](docs/parameters.md)。
+自适应网格作为公开的中国范围点判定接口提供；`out_of_china` 和坐标转换中的 GCJ-02
+范围判断保留原矩形，确保现有转换结果不变。网格是粗粒度外包近似，优先保证速度和连续
+覆盖，不应把它当作精确国界。详细校验见 [docs/accuracy.md](docs/accuracy.md) 和
+[docs/parameters.md](docs/parameters.md)。
 
 ## 文档
 

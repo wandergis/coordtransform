@@ -84,7 +84,7 @@ export function wgs84tobd09(lng: number | string, lat: number | string): Coordin
 /** Convert BD-09 to WGS-84 through GCJ-02, using the one-step inverse. */
 export function bd09towgs84(lng: number | string, lat: number | string): Coordinate;
 
-/** True when the point lies outside the adaptive China grid. */
+/** True when the point lies outside the legacy China rectangle used by coordinate conversions. */
 export function out_of_china(lng: number | string, lat: number | string): boolean;
 
 /** True when the point is covered by the adaptive China grid (DataV boundary + nine-dash fill). */

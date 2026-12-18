@@ -13,16 +13,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Inverse helpers are named `gcj02towgs84Approx` (one-step approximation) and
   `gcj02towgs84Iterative` (fixed-point iterative inverse).
-- `out_of_china` now uses the adaptive bbox China grid (DataV country boundary plus
-  the derived nine-dash-line interior fill) instead of the legacy rectangle
-  `73.66–135.05°E / 3.86–53.55°N`. Coordinate conversions now apply the GCJ-02 offset
-  where the grid covers and return identity where it does not; results near the old
-  rectangle border and offshore areas can differ from 2.x.
-- `constants.CHINA_BOUNDS` now exposes the grid root bbox `[73.5023, 3.3971, 135.0957, 53.5633]`
-  instead of the legacy rectangle.
 
 ### Added
 
+- Public adaptive China-grid predicate `isInChina` / `contains` / `isOutOfChina` and
+  `getGridInfo` on the main entry; the legacy `out_of_china` rectangle and coordinate
+  conversion behavior stay unchanged.
 - Optional `coordtransform/china` subpath: adaptive bbox quadtree for point-in-China
   tests, generated from a DataV GeoAtlas `100000.json` country boundary snapshot.
   Default `maxDepth = 5`, 299 leaf bboxes, embedded UMD data, ESM entry and TypeScript

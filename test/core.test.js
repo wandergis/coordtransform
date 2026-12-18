@@ -51,7 +51,7 @@ test('points outside the coarse China box pass through unchanged', () => {
   assert.equal(coordtransform.out_of_china(...BEIJING), false);
 });
 
-test('grid-based China predicate replaces the legacy rectangle', () => {
+test('grid predicate is exposed alongside the legacy rectangle', () => {
   const info = coordtransform.getGridInfo();
   assert.deepEqual(info.bbox, [73.5023, 3.3971, 135.0957, 53.5633]);
   assert.equal(info.leafCount, 299);
@@ -59,15 +59,17 @@ test('grid-based China predicate replaces the legacy rectangle', () => {
   assert.equal(coordtransform.isInChina(...BEIJING), true);
   assert.equal(coordtransform.isInChina(115, 10), true);
   assert.equal(coordtransform.isInChina(139.6917, 35.6895), false);
-  assert.equal(coordtransform.out_of_china(...BEIJING), false);
   assert.equal(coordtransform.out_of_china(0, 0), true);
+  assert.equal(coordtransform.out_of_china(...BEIJING), false);
+  assert.equal(coordtransform.out_of_china(115, 10), false);
   assert.equal(coordtransform.isOutOfChina(0, 0), true);
+  assert.equal(coordtransform.isOutOfChina(115, 10), false);
   assert.equal(coordtransform.contains(115, 10), true);
   assert.deepEqual(coordtransform.constants.CHINA_BOUNDS, {
-    minLng: 73.5023,
-    maxLng: 135.0957,
-    minLat: 3.3971,
-    maxLat: 53.5633
+    minLng: 73.66,
+    maxLng: 135.05,
+    minLat: 3.86,
+    maxLat: 53.55
   });
 });
 

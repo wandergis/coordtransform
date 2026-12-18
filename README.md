@@ -7,9 +7,9 @@ and **BD-09** (Baidu coordinates). It also includes an adaptive bbox grid for fa
 point-in-China checks. The library has no runtime dependencies and ships as CommonJS, ESM,
 browser UMD and TypeScript declarations.
 
-> **Version 3.0.0** changes the China-range check used by `out_of_china` and coordinate
-> conversions from the legacy rectangle to an adaptive grid. Results near the old border
-> and offshore areas can differ from 2.x. See [CHANGELOG.md](CHANGELOG.md).
+> **Version 3.0.0** adds the adaptive China grid as a public point-in-China predicate
+> (`isInChina` / `coordtransform/china`). The original `out_of_china` rectangle and
+> coordinate-conversion behavior are preserved. See [CHANGELOG.md](CHANGELOG.md).
 
 ## At a glance
 
@@ -82,23 +82,24 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 
 | Function                                                      | Purpose                                                            |
 | ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `wgs84togcj02(lng, lat)`                                      | WGS-84 → GCJ-02; identity outside the China grid                   |
+| `wgs84togcj02(lng, lat)`                                      | WGS-84 → GCJ-02; identity outside the legacy China rectangle       |
 | `gcj02tobd09(lng, lat)`                                       | GCJ-02 → BD-09                                                     |
 | `bd09togcj02(bdLng, bdLat)`                                   | BD-09 → GCJ-02                                                     |
 | `gcj02towgs84Approx(lng, lat)`                                | GCJ-02 → WGS-84; fast one-step approximation                       |
 | `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | GCJ-02 → WGS-84; fixed-point numerical inverse                     |
 | `wgs84tobd09(lng, lat)`                                       | WGS-84 → BD-09 through GCJ-02                                      |
 | `bd09towgs84(lng, lat)`                                       | BD-09 → WGS-84 through GCJ-02; uses the approximate inverse        |
-| `out_of_china(lng, lat)`                                      | Whether a point is outside the adaptive China grid                 |
+| `out_of_china(lng, lat)`                                      | Legacy China rectangle predicate used by coordinate conversions    |
 | `isInChina(lng, lat)` / `contains(lng, lat)`                  | Whether a point is inside the adaptive China grid                  |
-| `isOutOfChina(lng, lat)`                                      | Alias of `out_of_china`                                            |
+| `isOutOfChina(lng, lat)`                                      | Inverse of `isInChina` (adaptive grid)                             |
 | `getGridInfo()`                                               | Grid bbox, depth, leaf count, nine-dash fill metadata and checksum |
 | `constants`                                                   | Frozen `PI`, `X_PI`, `KRASOVSKY_A`, `KRASOVSKY_EE`, `CHINA_BOUNDS` |
 
 ## Point-in-China check
 
-The same grid is available from the main package and as the optional
-`coordtransform/china` subpath:
+The adaptive grid predicate is available from the main package and as the optional
+`coordtransform/china` subpath. It is independent from the legacy `out_of_china`
+rectangle used by coordinate conversions:
 
 ```js
 const { isInChina, contains, isOutOfChina, getGridInfo } = require('coordtransform/china');
@@ -130,8 +131,8 @@ for the data source, construction, depth trade-offs and limitations.
 
 ### WGS-84 → GCJ-02: offset, not error
 
-WGS-84 → GCJ-02 applies an intentional nonlinear offset. Across 44,748 sampled points inside
-the China grid, the offset is **22.92–696.99 m** (mean **420.17 m**). This is the GCJ-02
+WGS-84 → GCJ-02 applies an intentional nonlinear offset. Across 100,000 sampled points inside
+the legacy China rectangle, the offset is **19.84–709.42 m** (mean **387.61 m**). This is the GCJ-02
 offset itself, not a conversion error: the same physical location has coordinates hundreds
 of metres apart in the two systems.
 
@@ -144,9 +145,9 @@ services or surveyed control points for production-critical work.
 
 | Operation                       |         Mean |          P95 |          Max | Notes                                                                          |
 | ------------------------------- | -----------: | -----------: | -----------: | ------------------------------------------------------------------------------ |
-| `gcj02towgs84Approx` (one-step) |      0.921 m |      2.341 m |      4.250 m | Measured by forwarding the inverse result again against the input GCJ-02 point |
-| `gcj02towgs84Iterative`         | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse; default `maxIterations=10`, `tolerance=1e-9°`   |
-| `gcj02tobd09` → `bd09togcj02`   |      0.057 m |            — |      0.220 m | BD-09 round trip                                                               |
+| `gcj02towgs84Approx` (one-step) |      0.823 m |      2.200 m |      4.778 m | Measured by forwarding the inverse result again against the input GCJ-02 point |
+| `gcj02towgs84Iterative`         | 2.3 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse; default `maxIterations=10`, `tolerance=1e-9°`   |
+| `gcj02tobd09` → `bd09togcj02`   |      0.058 m |            — |      0.222 m | BD-09 round trip                                                               |
 
 The one-step residual grows at higher latitudes because the longitude scale changes with
 `cos(latitude)`. Use `gcj02towgs84Iterative` when sub-metre consistency matters. The
@@ -154,11 +155,11 @@ default remains the fast one-step approximation.
 
 ### China-range grid
 
-Starting with 3.0.0, `out_of_china` and the GCJ-02 gate in coordinate conversions use the
-adaptive grid rather than the old rectangle. The grid is coarse and intentionally favors
-speed and continuous coverage; it should not be treated as an exact national border.
-Detailed validation lives in [docs/accuracy.md](docs/accuracy.md) and
-[docs/parameters.md](docs/parameters.md).
+The adaptive grid is a public point-in-China predicate; `out_of_china` and the GCJ-02
+gate in coordinate conversions keep the original rectangle so existing conversion
+results remain stable. The grid is coarse and intentionally favors speed and continuous
+coverage; it should not be treated as an exact national border. Detailed validation
+lives in [docs/accuracy.md](docs/accuracy.md) and [docs/parameters.md](docs/parameters.md).
 
 ## Documentation
 
