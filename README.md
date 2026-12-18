@@ -129,8 +129,7 @@ isInChina(gcj[0], gcj[1]); // true
 - [`docs/parameters.md`](docs/parameters.md)：常量、单位、公式、边界条件和来源
 - [`docs/accuracy.md`](docs/accuracy.md)：误差定义、逆变换和兼容性（[英文摘要](docs/accuracy.en.md)）
 - [`docs/point-in-china.md`](docs/point-in-china.md)：DataV 边界、九段线填充和网格构建（[英文摘要](docs/point-in-china.en.md)）
-- [`docs/degenerate-grid.md`](docs/degenerate-grid.md)：GCJ-02 偏移场的网格近似评估
-- [`docs/assets/`](docs/assets/)：示意图和图表
+- [`docs/assets/`](docs/assets/)：网格示意图
 - [`examples/`](examples/)：Node.js 和浏览器示例
 
 ## 开发
@@ -144,19 +143,8 @@ npm run lint
 npm run test:types
 ```
 
-更多说明见 [`CONTRIBUTING.md`](CONTRIBUTING.md)、[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-和 [`SECURITY.md`](SECURITY.md)。
+更多说明见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
-## 引用与许可
+## 许可
 
-```bibtex
-@misc{coordtransform,
-  author = {Wandergis},
-  title = {coordtransform: Coordinate conversion between WGS-84, GCJ-02 and BD-09},
-  year = {2015--2026},
-  url = {https://github.com/wandergis/coordtransform},
-  note = {MIT License}
-}
-```
-
-引用元数据见 [`CITATION.cff`](CITATION.cff)，本项目采用 [MIT License](LICENSE)。
+本项目采用 [MIT License](LICENSE)。

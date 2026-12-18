@@ -26,7 +26,7 @@ GCJ-02 和 BD-09 没有公开的官方算法规范，本库实现的是社区广
 
 - 偏移量最小 19.84 m，平均 387.61 m，最大 709.42 m；
 - 与公开资料中“通常偏移 100–700 m”的量级一致；
-- 偏移量不是常数，随经纬度剧烈变化（见 `parameters.md` 中的偏移场图）；
+- 偏移量不是常数，随经纬度剧烈变化；
 - 这里的 **19.84–709.42 m 是 WGS-84 → GCJ-02 的坐标偏移量，不是转换误差**。正变换与
   事实标准公式逐点一致，没有额外近似；相对未公开官方算法的绝对误差无法从本库测得。
 
@@ -75,8 +75,6 @@ wgs_{k+1} = wgs_k - (forward(wgs_k) - gcj)
 | 平均 | 2.3 × 10⁻⁸ m |
 | P95  | 1.0 × 10⁻⁷ m |
 | 最大 | 5.4 × 10⁻⁷ m |
-
-![逆变换残差](assets/inverse-cdf.svg)
 
 建议：需要亚米级一致性时使用 `gcj02towgs84Exact`；需要与旧公式相同的数值结果时使用
 `gcj02towgs84`。
@@ -137,12 +135,6 @@ GCJ-02 偏移公式、BD-09 转换公式、旧矩形边界和转换路径的行�
 
 ```bash
 npm test
-npm run validate
-npm run benchmark:grid
 ```
 
-验证脚本与数据：
-
-- `scripts/validate-parameters.js` → `docs/data/parameter-validation.json`
-- `test/core.test.js`、`test/accuracy.test.js`
-- `scripts/benchmark-grid.js` → `docs/data/grid-benchmark.json`
+验证测试：`test/core.test.js`、`test/accuracy.test.js`、`test/china-grid.test.js`。

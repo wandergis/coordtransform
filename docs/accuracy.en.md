@@ -67,6 +67,5 @@ largest boundary cell is about `1.9248° × 1.5677°`. See
 Reproduce with:
 
 ```bash
-npm run validate
-npm run benchmark:china-grid
+npm test
 ```

@@ -70,7 +70,6 @@ Rebuild with:
 ```bash
 npm run build:china-sea-fill
 npm run build:china-grid
-npm run benchmark:china-grid
 ```
 
 Higher `--max-depth` values (for example 6) give tighter boundaries at the cost of more

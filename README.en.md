@@ -136,8 +136,7 @@ and [`docs/point-in-china.en.md`](docs/point-in-china.en.md).
 - [`docs/parameters.md`](docs/parameters.md) — constants, units, formulas, boundary notes and sources (Chinese)
 - [`docs/accuracy.md`](docs/accuracy.md) — error definitions, inverse methods and compatibility ([English summary](docs/accuracy.en.md))
 - [`docs/point-in-china.md`](docs/point-in-china.md) — DataV boundary, nine-dash fill and grid construction ([English summary](docs/point-in-china.en.md))
-- [`docs/degenerate-grid.md`](docs/degenerate-grid.md) — evaluation of grid approximations for the GCJ-02 offset field (Chinese)
-- [`docs/assets/`](docs/assets/) — diagrams and charts
+- [`docs/assets/`](docs/assets/) — grid diagrams
 - [`examples/`](examples/) — Node.js and browser examples
 
 ## Development
@@ -152,20 +151,8 @@ npm run lint
 npm run test:types
 ```
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and
-[`SECURITY.md`](SECURITY.md).
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Citation and license
+## License
 
-```bibtex
-@misc{coordtransform,
-  author = {Wandergis},
-  title = {coordtransform: Coordinate conversion between WGS-84, GCJ-02 and BD-09},
-  year = {2015--2026},
-  url = {https://github.com/wandergis/coordtransform},
-  note = {MIT License}
-}
-```
-
-Citation metadata is in [`CITATION.cff`](CITATION.cff); the project is released under the
-[MIT License](LICENSE).
+Released under the [MIT License](LICENSE).

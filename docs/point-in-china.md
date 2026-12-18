@@ -128,7 +128,7 @@ API：
 
 评测条件：Node v22.22.0，以「DataV 国家边界 + 九段线范围填充」的并集为真值（偶奇规则点在
 多边形内），在边界 bbox 内均匀采样 200,000 个点；吞吐为 500,000 次随机查询（解析多边形
-真值只取 50,000 次）。数据见 `docs/data/china-grid-benchmark.json`。
+真值只取 50,000 次）。
 
 | 方案                           |  叶子数 |         children JSON |    精确率 |   召回率 | 吞吐（次/秒） | 相对多边形加速 |
 | ------------------------------ | ------: | --------------------: | --------: | -------: | ------------: | -------------: |
@@ -175,7 +175,6 @@ node scripts/build-china-grid.js \
   --input=/path/to/100000.json \
   --max-depth=6
 
-npm run benchmark:china-grid
 ```
 
 `scripts/build-china-grid.js` 只使用 Node 内置模块，构建过程在百毫秒量级；生成的

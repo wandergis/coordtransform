@@ -1,7 +1,6 @@
 # 参数、公式与边界条件查证
 
-本文记录 `coordtransform` 使用的常数、单位、公式、边界条件和验证结果。数值结果由
-`npm run validate` 生成，原始数据见 [`docs/data/parameter-validation.json`](data/parameter-validation.json)。
+本文记录 `coordtransform` 使用的常数、单位、公式、边界条件和验证结果。数值结果由测试与仓库记录给出。
 
 > **重要前提**：GCJ-02（国测局坐标 / 火星坐标）和 BD-09（百度坐标）没有公开的官方算法规范。
 > 本仓库使用的是一套在开源社区广泛流传的**反推实现**。因此：
@@ -138,8 +137,6 @@ bd_lat = z · sinθ + 0.006
 
 ## 3. 计算流程
 
-![坐标转换关系](assets/coordinate-systems.svg)
-
 - `wgs84togcj02`：先判断旧矩形，矩形外返回原值；矩形内计算 `transformlat/lng`，按 `M/N`
   转成度并加到 WGS-84 坐标上。
 - `gcj02towgs84`：默认使用历史上的**一步近似**：
@@ -165,8 +162,6 @@ bd_lat = z · sinθ + 0.006
 
 这与公开资料中“通常偏移 100–700 m”的量级一致。样本是在矩形内均匀分布，包含海洋和邻国区域，不代表中国陆地或人口加权平均。
 
-![GCJ-02 偏移场](assets/offset-field.svg)
-
 ### 4.2 逆变换残差
 
 GCJ-02 的公式包含多个高频正弦项，正变换是超越方程，没有解析逆。默认
@@ -178,10 +173,7 @@ GCJ-02 的公式包含多个高频正弦项，正变换是超越方程，没有�
 | 固定点迭代（`gcj02towgs84Exact`） | 0.00000002 | 0.000000007 | 0.0000001 | 0.0000002 | 0.00000054 |
 
 残差的定义是：把逆变换结果再正变换一次，与原 GCJ-02 点的球面距离（R = 6,371,008.8 m）。
-样本为旧矩形内 100,000 个点。完整 CDF 在
-[`docs/data/parameter-validation.json`](data/parameter-validation.json)。
-
-![逆变换残差 CDF](assets/inverse-cdf.svg)
+样本为旧矩形内 100,000 个点。
 
 ### 4.3 BD-09 往返误差
 
@@ -224,8 +216,7 @@ GCJ-02 的公式包含多个高频正弦项，正变换是超越方程，没有�
 运行：
 
 ```bash
-npm run validate          # 生成 docs/data/parameter-validation.json
-npm run docs:assets       # 重新生成 docs/assets/*.svg
+npm test
 ```
 
 参考资料（访问日期：2026-12-18）：

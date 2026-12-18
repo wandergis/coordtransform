@@ -27,7 +27,7 @@ module.exports = [
     }
   },
   {
-    files: ['test/**/*.js', 'scripts/**/*.js', 'experimental/**/*.js', 'examples/**/*.js'],
+    files: ['test/**/*.js', 'scripts/**/*.js', 'examples/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'commonjs',

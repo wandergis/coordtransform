@@ -37,22 +37,20 @@ npm run format:check && npm run lint && npm test && npm run test:types
 
 ## 目录说明
 
-| 路径                      | 用途                                         |
-| ------------------------- | -------------------------------------------- |
-| `index.js`                | UMD / CommonJS 主入口                        |
-| `index.mjs`、`index.d.ts` | ESM 入口与类型声明                           |
-| `docs/`                   | 参数查证、精度说明、退化网格评估、图表与数据 |
-| `examples/`               | Node 与浏览器示例                            |
-| `experimental/`           | 实验性实现，不随 npm 包发布                  |
-| `scripts/`                | 参数校验、基准、图表生成                     |
-| `test/`、`test-d/`        | 单元测试与类型使用测试                       |
-| `.github/`                | CI、Issue/PR 模板、Dependabot                |
+| 路径                      | 用途                             |
+| ------------------------- | -------------------------------- |
+| `index.js`                | UMD / CommonJS 主入口            |
+| `index.mjs`、`index.d.ts` | ESM 入口与类型声明               |
+| `docs/`                   | 参数、精度、点判定说明与示意图   |
+| `examples/`               | Node 与浏览器示例                |
+| `scripts/`                | 中国范围网格与九段线填充构建脚本 |
+| `test/`、`test-d/`        | 单元测试与类型使用测试           |
+| `.github/`                | CI 工作流                        |
 
 ## 报告问题
 
 - 使用 Issue 模板；说明预期、实际结果、最小复现代码、输入坐标和 Node/浏览器版本。
 - 坐标问题请同时说明坐标系（WGS-84 / GCJ-02 / BD-09）和坐标顺序。
-- 安全问题请按 [SECURITY.md](SECURITY.md) 私下报告，不要公开 Issue。
 
 ## Pull Request
 
