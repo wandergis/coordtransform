@@ -14,7 +14,7 @@ point-in-China predicate backed by an adaptive bbox grid.
 
 - Converts between **WGS-84**, **GCJ-02** and **BD-09** in decimal degrees.
 - Works in CommonJS, ESM, browsers via a UMD `<script>` tag, and TypeScript projects.
-- Provides `gcj02towgs84Exact` when sub-metre inverse consistency is required.
+- Provides `gcj02towgs84Iterative` when sub-metre inverse consistency is required.
 - Provides `coordtransform/china` for fast point-in-China checks, including the nine-dash
   line interior fill.
 - Has zero runtime dependencies; the core browser file is self-contained.
@@ -31,17 +31,17 @@ CommonJS:
 const coordtransform = require('coordtransform');
 
 const wgsToGcj = coordtransform.wgs84togcj02(116.404, 39.915);
-const gcjToWgs = coordtransform.gcj02towgs84(116.404, 39.915);
+const gcjToWgs = coordtransform.gcj02towgs84Approx(116.404, 39.915);
 const bd = coordtransform.gcj02tobd09(116.404, 39.915);
 ```
 
 ESM:
 
 ```js
-import coordtransform, { wgs84togcj02, gcj02towgs84Exact } from 'coordtransform';
+import coordtransform, { wgs84togcj02, gcj02towgs84Iterative } from 'coordtransform';
 
 const gcj = wgs84togcj02(116.404, 39.915);
-const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
+const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
 ```
 
 Browser:
@@ -64,16 +64,16 @@ With input `(116.404, 39.915)`:
 coordtransform.bd09togcj02(116.404, 39.915); // [116.39762729119315, 39.90865673957631]
 coordtransform.gcj02tobd09(116.404, 39.915); // [116.41036949371029, 39.92133699351022]
 coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.91640428150164]
-coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
+coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
 ## Supported conversions
 
-| From / To  | WGS-84                              | GCJ-02         | BD-09         |
-| ---------- | ----------------------------------- | -------------- | ------------- |
-| **WGS-84** | —                                   | `wgs84togcj02` | `wgs84tobd09` |
-| **GCJ-02** | `gcj02towgs84`, `gcj02towgs84Exact` | —              | `gcj02tobd09` |
-| **BD-09**  | `bd09towgs84`                       | `bd09togcj02`  | —             |
+| From / To  | WGS-84                                        | GCJ-02         | BD-09         |
+| ---------- | --------------------------------------------- | -------------- | ------------- |
+| **WGS-84** | —                                             | `wgs84togcj02` | `wgs84tobd09` |
+| **GCJ-02** | `gcj02towgs84Approx`, `gcj02towgs84Iterative` | —              | `gcj02tobd09` |
+| **BD-09**  | `bd09towgs84`                                 | `bd09togcj02`  | —             |
 
 The Chinese point-in-China predicate is available as:
 
@@ -87,6 +87,9 @@ isInChina(115, 10); // true (inside the nine-dash line fill)
 
 The main package also exposes `out_of_china`, `isInChina`, `contains`, `isOutOfChina`
 and `getGridInfo`; `out_of_china` and the coordinate conversions use the same grid.
+
+Legacy inverse names `gcj02towgs84` and `gcj02towgs84Exact` remain as deprecated aliases
+for `gcj02towgs84Approx` and `gcj02towgs84Iterative`.
 
 ## Accuracy and limitations
 
@@ -107,14 +110,14 @@ services or surveyed control points for production-critical work.
 The approximation error in this library is in the **GCJ-02 → WGS-84** and BD-09 inverse
 paths, not in the forward WGS-84 → GCJ-02 offset:
 
-| Operation                         |         Mean |          P95 |          Max | Notes                                                                           |
-| --------------------------------- | -----------: | -----------: | -----------: | ------------------------------------------------------------------------------- |
-| `gcj02towgs84` (one-step inverse) |      0.921 m |      2.341 m |      4.250 m | Residual measured by forwarding again and comparing with the input GCJ-02 point |
-| `gcj02towgs84Exact`               | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse                                                   |
-| `gcj02tobd09` → `bd09togcj02`     |      0.057 m |            — |      0.220 m | BD-09 round trip                                                                |
+| Operation                               |         Mean |          P95 |          Max | Notes                                                                           |
+| --------------------------------------- | -----------: | -----------: | -----------: | ------------------------------------------------------------------------------- |
+| `gcj02towgs84Approx` (one-step inverse) |      0.921 m |      2.341 m |      4.250 m | Residual measured by forwarding again and comparing with the input GCJ-02 point |
+| `gcj02towgs84Iterative`                 | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse                                                   |
+| `gcj02tobd09` → `bd09togcj02`           |      0.057 m |            — |      0.220 m | BD-09 round trip                                                                |
 
 The one-step inverse residual grows at higher latitudes because the longitude scale changes
-with `cos(latitude)`. Use `gcj02towgs84Exact` when sub-metre consistency matters. The
+with `cos(latitude)`. Use `gcj02towgs84Iterative` when sub-metre consistency matters. The
 current default remains the historical one-step formula.
 
 ### China extent grid

@@ -11,6 +11,10 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Breaking
 
+- Renamed the two inverse functions for clarity: `gcj02towgs84` is now the
+  canonical `gcj02towgs84Approx` (one-step approximation), and `gcj02towgs84Exact`
+  is now `gcj02towgs84Iterative` (fixed-point iterative inverse). The old names
+  remain as deprecated aliases.
 - `out_of_china` now uses the adaptive bbox China grid (DataV country boundary plus
   the derived nine-dash-line interior fill) instead of the legacy rectangle
   `73.66–135.05°E / 3.86–53.55°N`. Coordinate conversions now apply the GCJ-02 offset

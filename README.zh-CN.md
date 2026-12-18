@@ -13,7 +13,7 @@ BD-09（百度坐标）互转，并提供基于自适应 bbox 网格的快速中
 
 - 在**十进制度**下完成 **WGS-84**、**GCJ-02** 与 **BD-09** 之间的点坐标转换。
 - 支持 CommonJS、ESM、浏览器直接引用（UMD）和 TypeScript 声明。
-- 需要亚米级逆变换一致性时，可使用 `gcj02towgs84Exact`。
+- 需要亚米级逆变换一致性时，可使用 `gcj02towgs84Iterative`。
 - 提供 `coordtransform/china` 子模块做点是否位于中国范围内的快速判断，覆盖九段线范围。
 - 运行时零依赖；浏览器核心入口 `index.js` 自包含，可直接加载。
 
@@ -29,17 +29,17 @@ CommonJS：
 const coordtransform = require('coordtransform');
 
 const wgsToGcj = coordtransform.wgs84togcj02(116.404, 39.915);
-const gcjToWgs = coordtransform.gcj02towgs84(116.404, 39.915);
+const gcjToWgs = coordtransform.gcj02towgs84Approx(116.404, 39.915);
 const bd = coordtransform.gcj02tobd09(116.404, 39.915);
 ```
 
 ESM：
 
 ```js
-import coordtransform, { wgs84togcj02, gcj02towgs84Exact } from 'coordtransform';
+import coordtransform, { wgs84togcj02, gcj02towgs84Iterative } from 'coordtransform';
 
 const gcj = wgs84togcj02(116.404, 39.915);
-const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
+const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
 ```
 
 浏览器：
@@ -62,16 +62,16 @@ const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
 coordtransform.bd09togcj02(116.404, 39.915); // [116.39762729119315, 39.90865673957631]
 coordtransform.gcj02tobd09(116.404, 39.915); // [116.41036949371029, 39.92133699351022]
 coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.91640428150164]
-coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
+coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
 ## 支持的转换
 
-| 源坐标 / 目标坐标 | WGS-84                              | GCJ-02         | BD-09         |
-| ----------------- | ----------------------------------- | -------------- | ------------- |
-| **WGS-84**        | —                                   | `wgs84togcj02` | `wgs84tobd09` |
-| **GCJ-02**        | `gcj02towgs84`, `gcj02towgs84Exact` | —              | `gcj02tobd09` |
-| **BD-09**         | `bd09towgs84`                       | `bd09togcj02`  | —             |
+| 源坐标 / 目标坐标 | WGS-84                                        | GCJ-02         | BD-09         |
+| ----------------- | --------------------------------------------- | -------------- | ------------- |
+| **WGS-84**        | —                                             | `wgs84togcj02` | `wgs84tobd09` |
+| **GCJ-02**        | `gcj02towgs84Approx`, `gcj02towgs84Iterative` | —              | `gcj02tobd09` |
+| **BD-09**         | `bd09towgs84`                                 | `bd09togcj02`  | —             |
 
 中国范围点判定：
 
@@ -85,6 +85,9 @@ isInChina(115, 10); // true（九段线范围内海域）
 
 主包也暴露 `out_of_china`、`isInChina`、`contains`、`isOutOfChina` 和 `getGridInfo`；
 `out_of_china` 与坐标转换使用同一份网格边界。
+
+旧名称 `gcj02towgs84` 与 `gcj02towgs84Exact` 仍保留为已弃用别名，分别指向
+`gcj02towgs84Approx` 与 `gcj02towgs84Iterative`。
 
 ## 精度与限制
 
@@ -103,14 +106,14 @@ GCJ-02 和 BD-09 没有公开的官方算法规范。本库实现的是社区广
 本库实际存在的近似误差在 **GCJ-02 → WGS-84** 逆变换和 BD-09 往返路径，不在
 WGS-84 → GCJ-02 的正向偏移上：
 
-| 操作                          |         平均 |          P95 |         最大 | 说明                                           |
-| ----------------------------- | -----------: | -----------: | -----------: | ---------------------------------------------- |
-| `gcj02towgs84`（一步近似）    |      0.921 m |      2.341 m |      4.250 m | 将逆变换结果再次正变换后与输入 GCJ-02 点的距离 |
-| `gcj02towgs84Exact`           | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点迭代数值逆                               |
-| `gcj02tobd09` → `bd09togcj02` |      0.057 m |            — |      0.220 m | BD-09 往返误差                                 |
+| 操作                             |         平均 |          P95 |         最大 | 说明                                           |
+| -------------------------------- | -----------: | -----------: | -----------: | ---------------------------------------------- |
+| `gcj02towgs84Approx`（一步近似） |      0.921 m |      2.341 m |      4.250 m | 将逆变换结果再次正变换后与输入 GCJ-02 点的距离 |
+| `gcj02towgs84Iterative`          | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点迭代数值逆                               |
+| `gcj02tobd09` → `bd09togcj02`    |      0.057 m |            — |      0.220 m | BD-09 往返误差                                 |
 
 一步近似残差在高纬度地区更大，因为经度方向每度对应的地面距离随 `cos(纬度)` 减小。
-需要亚米级一致性时请使用 `gcj02towgs84Exact`；默认值仍保留历史的一步近似公式。
+需要亚米级一致性时请使用 `gcj02towgs84Iterative`；默认值仍保留历史的一步近似公式。
 
 ### 中国范围网格
 

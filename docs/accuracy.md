@@ -41,7 +41,7 @@ GCJ-02 和 BD-09 没有公开的官方算法规范，本库实现的是社区广
 
 ### 3.1 默认一步近似
 
-`gcj02towgs84` 保持 2.1.x 的公式：
+`gcj02towgs84Approx` 保持 2.1.x 的公式：
 
 ```text
 wgs ≈ 2 · gcj - forward(wgs = gcj)
@@ -62,7 +62,7 @@ wgs ≈ 2 · gcj - forward(wgs = gcj)
 
 ### 3.2 固定点迭代精确逆
 
-`gcj02towgs84Exact(lng, lat, maxIterations = 10, tolerance = 1e-9)` 迭代修正：
+`gcj02towgs84Iterative(lng, lat, maxIterations = 10, tolerance = 1e-9)` 迭代修正：
 
 ```text
 wgs_{k+1} = wgs_k - (forward(wgs_k) - gcj)
@@ -78,15 +78,15 @@ wgs_{k+1} = wgs_k - (forward(wgs_k) - gcj)
 
 ![逆变换残差](assets/inverse-cdf.svg)
 
-建议：需要亚米级一致性时使用 `gcj02towgs84Exact`；需要与 2.x 完全一致时保留默认
-`gcj02towgs84`。两者都在同一份代码里，默认行为未变。
+建议：需要亚米级一致性时使用 `gcj02towgs84Iterative`；需要与 2.x 完全一致时保留默认
+`gcj02towgs84Approx`。两者都在同一份代码里，默认行为未变。
 
 ### 3.3 收敛与边界
 
 - 固定点迭代在网格覆盖范围内通常 2–4 次收敛；
 - 若迭代点跨出网格覆盖范围，内部会提前停止；
 - **边界单向不一致**：网格边界附近，覆盖范围内的 WGS-84 点经过正变换后可能落到网格外。
-  此时 `gcj02towgs84` 和 `gcj02towgs84Exact` 会按“网格外原样返回”处理，可能无法还原
+  此时 `gcj02towgs84Approx` 和 `gcj02towgs84Iterative` 会按“网格外原样返回”处理，可能无法还原
   原 WGS-84 点。这是外包边界开关的固有限制；需要跨境或贴边精度时应调整网格或使用
   更细的行政边界数据。
 - 自适应网格边界本身是粗粒度外包（约 1.9° 格子），边界附近会有少量假阳性；
@@ -125,7 +125,7 @@ BD-09 的逆变换同样是近似的（公式在极坐标上做逆扰动）。�
 
 - 网格内外的判断与 2.x 不同；靠近旧矩形边界、邻国区域和海域的坐标转换结果可能变化；
 - 中国境内典型点（如北京示例）的结果保持不变；
-- `gcj02towgs84Exact`、字符串输入、非法输入返回 `NaN`、函数名/参数顺序/返回数组结构、
+- `gcj02towgs84Iterative`、字符串输入、非法输入返回 `NaN`、函数名/参数顺序/返回数组结构、
   UMD 全局 `coordtransform` 与 CommonJS 入口保持兼容；
 - `constants.CHINA_BOUNDS` 现在返回网格根 bbox，不再是旧矩形；
 - 新增 `isInChina`、`contains`、`isOutOfChina`、`getGridInfo`，以及

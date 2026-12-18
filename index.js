@@ -260,16 +260,16 @@
   }
 
   /**
-   * Convert GCJ-02 to WGS-84 using the historical one-step approximation:
+   * Convert GCJ-02 to WGS-84 using the historical one-step approximation.
    * `wgs = 2 * gcj - forward(wgs = gcj)`. It is fast but leaves a residual
-   * (measured mean ≈ 0.82 m, P95 ≈ 2.2 m, max ≈ 4.8 m over the China box).
-   * Use `gcj02towgs84Exact` when sub-metre consistency matters. The default
-   * is unchanged for backward compatibility.
+   * (measured mean ≈ 0.92 m, P95 ≈ 2.34 m, max ≈ 4.25 m over the China grid).
+   * Use `gcj02towgs84Iterative` when sub-metre consistency matters. The default
+   * `gcj02towgs84` is an alias of `gcj02towgs84Approx` for backward compatibility.
    * @param {number|string} lng GCJ-02 longitude, decimal degrees.
    * @param {number|string} lat GCJ-02 latitude, decimal degrees.
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
    */
-  function gcj02towgs84(lng, lat) {
+  function gcj02towgs84Approx(lng, lat) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
     if (out_of_china(gcjLng, gcjLat)) {
@@ -300,7 +300,7 @@
    *   this many degrees (1e-9° ≈ 0.1 mm).
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
    */
-  function gcj02towgs84Exact(lng, lat, maxIterations, tolerance) {
+  function gcj02towgs84Iterative(lng, lat, maxIterations, tolerance) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
     if (out_of_china(gcjLng, gcjLat)) {
@@ -332,6 +332,15 @@
   }
 
   // ---------------------------------------------------------------------------
+  // Deprecated aliases for the two inverse methods
+  // ---------------------------------------------------------------------------
+
+  /** @deprecated Use `gcj02towgs84Approx`. */
+  var gcj02towgs84 = gcj02towgs84Approx;
+  /** @deprecated Use `gcj02towgs84Iterative`. */
+  var gcj02towgs84Exact = gcj02towgs84Iterative;
+
+  // ---------------------------------------------------------------------------
   // Convenience conversions
   // ---------------------------------------------------------------------------
 
@@ -348,14 +357,14 @@
 
   /**
    * Convert BD-09 to WGS-84 through GCJ-02, using the historical one-step
-   * inverse. For a tighter inverse use `bd09togcj02` + `gcj02towgs84Exact`.
+   * inverse. For a tighter inverse use `bd09togcj02` + `gcj02towgs84Iterative`.
    * @param {number|string} lng BD-09 longitude, decimal degrees.
    * @param {number|string} lat BD-09 latitude, decimal degrees.
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
    */
   function bd09towgs84(lng, lat) {
     var gcj = bd09togcj02(lng, lat);
-    return gcj02towgs84(gcj[0], gcj[1]);
+    return gcj02towgs84Approx(gcj[0], gcj[1]);
   }
 
   // ---------------------------------------------------------------------------
@@ -366,6 +375,8 @@
     bd09togcj02: bd09togcj02,
     gcj02tobd09: gcj02tobd09,
     wgs84togcj02: wgs84togcj02,
+    gcj02towgs84Approx: gcj02towgs84Approx,
+    gcj02towgs84Iterative: gcj02towgs84Iterative,
     gcj02towgs84: gcj02towgs84,
     gcj02towgs84Exact: gcj02towgs84Exact,
     wgs84tobd09: wgs84tobd09,

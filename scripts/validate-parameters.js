@@ -155,8 +155,8 @@ const oneStepErrors = [];
 const exactErrors = [];
 for (const point of insideSamples) {
   const gcj = coordtransform.wgs84togcj02(...point);
-  const oneStep = coordtransform.gcj02towgs84(...gcj);
-  const exact = coordtransform.gcj02towgs84Exact(...gcj);
+  const oneStep = coordtransform.gcj02towgs84Approx(...gcj);
+  const exact = coordtransform.gcj02towgs84Iterative(...gcj);
   oneStepErrors.push(distanceMeters(coordtransform.wgs84togcj02(...oneStep), gcj));
   exactErrors.push(distanceMeters(coordtransform.wgs84togcj02(...exact), gcj));
 }

@@ -180,8 +180,8 @@
 
           var operations = [
             ['WGS-84 → GCJ-02', coordtransform.wgs84togcj02(lng, lat)],
-            ['GCJ-02 → WGS-84（一步近似）', coordtransform.gcj02towgs84(lng, lat)],
-            ['GCJ-02 → WGS-84（固定点迭代）', coordtransform.gcj02towgs84Exact(lng, lat)],
+            ['GCJ-02 → WGS-84（一步近似）', coordtransform.gcj02towgs84Approx(lng, lat)],
+            ['GCJ-02 → WGS-84（固定点迭代）', coordtransform.gcj02towgs84Iterative(lng, lat)],
             ['GCJ-02 → BD-09', coordtransform.gcj02tobd09(lng, lat)],
             ['BD-09 → GCJ-02', coordtransform.bd09togcj02(lng, lat)],
             ['WGS-84 → BD-09', coordtransform.wgs84tobd09(lng, lat)]

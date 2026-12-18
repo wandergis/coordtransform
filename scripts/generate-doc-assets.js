@@ -837,7 +837,9 @@ function coordinateSystems() {
   body.push(
     `<path d="M 340 190 L 230 190" stroke="${COLORS.blue}" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`
   );
-  body.push(text(285, 208, 'gcj02towgs84', { size: 10.5, anchor: 'middle', fill: COLORS.blue }));
+  body.push(
+    text(285, 208, 'gcj02towgs84Approx', { size: 10.5, anchor: 'middle', fill: COLORS.blue })
+  );
   body.push(
     `<path d="M 650 190 L 540 190" stroke="${COLORS.orange}" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>`
   );

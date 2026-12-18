@@ -56,21 +56,32 @@ export function bd09togcj02(bdLng: number | string, bdLat: number | string): Coo
 /** Convert GCJ-02 to BD-09. */
 export function gcj02tobd09(lng: number | string, lat: number | string): Coordinate;
 
-/** Convert WGS-84 to GCJ-02. Points outside the coarse China box are unchanged. */
+/** Convert WGS-84 to GCJ-02. Points outside the adaptive China grid are unchanged. */
 export function wgs84togcj02(lng: number | string, lat: number | string): Coordinate;
 
 /**
  * Convert GCJ-02 to WGS-84 using the historical one-step approximation.
- * Measured residual over the China box: mean ≈ 0.82 m, max ≈ 4.8 m.
- * Use `gcj02towgs84Exact` for tighter results.
+ * Measured residual over the China grid: mean ≈ 0.92 m, max ≈ 4.25 m.
+ * Use `gcj02towgs84Iterative` for tighter results.
  */
-export function gcj02towgs84(lng: number | string, lat: number | string): Coordinate;
+export function gcj02towgs84Approx(lng: number | string, lat: number | string): Coordinate;
 
 /**
  * Convert GCJ-02 to WGS-84 with fixed-point iteration.
  * @param maxIterations Default 10.
  * @param tolerance Stop threshold in degrees, default 1e-9.
  */
+export function gcj02towgs84Iterative(
+  lng: number | string,
+  lat: number | string,
+  maxIterations?: number,
+  tolerance?: number
+): Coordinate;
+
+/** @deprecated Use `gcj02towgs84Approx`. */
+export function gcj02towgs84(lng: number | string, lat: number | string): Coordinate;
+
+/** @deprecated Use `gcj02towgs84Iterative`. */
 export function gcj02towgs84Exact(
   lng: number | string,
   lat: number | string,
@@ -105,6 +116,8 @@ declare const coordtransform: {
   bd09togcj02: typeof bd09togcj02;
   gcj02tobd09: typeof gcj02tobd09;
   wgs84togcj02: typeof wgs84togcj02;
+  gcj02towgs84Approx: typeof gcj02towgs84Approx;
+  gcj02towgs84Iterative: typeof gcj02towgs84Iterative;
   gcj02towgs84: typeof gcj02towgs84;
   gcj02towgs84Exact: typeof gcj02towgs84Exact;
   wgs84tobd09: typeof wgs84tobd09;
