@@ -71,14 +71,25 @@
   // ---------------------------------------------------------------------------
 
   /**
-   * Coerce a coordinate component to a number. The original library used the
-   * unary plus operator; keeping it preserves string-input compatibility.
-   * Invalid input becomes NaN, matching the historical behaviour.
+   * Coerce a coordinate component to a finite number.
+   * Accepts finite numbers and non-empty numeric strings; null, undefined,
+   * booleans, objects, empty strings and non-finite values become NaN.
    * @param {number|string} value
    * @returns {number}
    */
   function toNumber(value) {
-    return +value;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value === 'string') {
+      if (value.trim() === '') return NaN;
+      var parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+    return NaN;
+  }
+
+  /** Return the canonical invalid coordinate pair. */
+  function invalidCoordinate() {
+    return [NaN, NaN];
   }
 
   // ---------------------------------------------------------------------------
@@ -95,6 +106,7 @@
   function bd09togcj02(bdLng, bdLat) {
     var lng = toNumber(bdLng);
     var lat = toNumber(bdLat);
+    if (Number.isNaN(lng) || Number.isNaN(lat)) return invalidCoordinate();
     var x = lng - 0.0065;
     var y = lat - 0.006;
     var z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * X_PI);
@@ -113,6 +125,7 @@
   function gcj02tobd09(lng, lat) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
+    if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
     var z = Math.sqrt(gcjLng * gcjLng + gcjLat * gcjLat) + 0.00002 * Math.sin(gcjLat * X_PI);
     var theta = Math.atan2(gcjLat, gcjLng) + 0.000003 * Math.cos(gcjLng * X_PI);
     var bdLng = z * Math.cos(theta) + 0.0065;
@@ -169,6 +182,7 @@
   function isInChina(lng, lat) {
     var x = toNumber(lng);
     var y = toNumber(lat);
+    if (Number.isNaN(x) || Number.isNaN(y)) return false;
     var b = CHINA_GRID.bbox;
     if (!(x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) return false;
     var minX = b[0];
@@ -215,16 +229,6 @@
   }
 
   /**
-   * Test whether a point is outside the adaptive China grid.
-   * @param {number|string} lng Longitude, decimal degrees.
-   * @param {number|string} lat Latitude, decimal degrees.
-   * @returns {boolean} `true` when the point is outside the grid.
-   */
-  function isOutOfChina(lng, lat) {
-    return !isInChina(lng, lat);
-  }
-
-  /**
    * Grid metadata (bbox, depth, leaf counts, source and checksum).
    * @returns {object}
    */
@@ -263,6 +267,7 @@
   function wgs84togcj02(lng, lat) {
     var wgsLng = toNumber(lng);
     var wgsLat = toNumber(lat);
+    if (Number.isNaN(wgsLng) || Number.isNaN(wgsLat)) return invalidCoordinate();
     if (out_of_china(wgsLng, wgsLat)) {
       return [wgsLng, wgsLat];
     }
@@ -292,6 +297,7 @@
   function gcj02towgs84Approx(lng, lat) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
+    if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
     if (out_of_china(gcjLng, gcjLat)) {
       return [gcjLng, gcjLat];
     }
@@ -323,6 +329,7 @@
   function gcj02towgs84Iterative(lng, lat, maxIterations, tolerance) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
+    if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
     if (out_of_china(gcjLng, gcjLat)) {
       return [gcjLng, gcjLat];
     }
@@ -378,6 +385,19 @@
     return gcj02towgs84Approx(gcj[0], gcj[1]);
   }
 
+  /**
+   * Convert BD-09 to WGS-84 through GCJ-02 using the iterative inverse.
+   * @param {number|string} lng BD-09 longitude, decimal degrees.
+   * @param {number|string} lat BD-09 latitude, decimal degrees.
+   * @param {number} [maxIterations=10] Maximum fixed-point iterations.
+   * @param {number} [tolerance=1e-9] Stop threshold in degrees.
+   * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
+   */
+  function bd09towgs84Iterative(lng, lat, maxIterations, tolerance) {
+    var gcj = bd09togcj02(lng, lat);
+    return gcj02towgs84Iterative(gcj[0], gcj[1], maxIterations, tolerance);
+  }
+
   // ---------------------------------------------------------------------------
   // Public API
   // ---------------------------------------------------------------------------
@@ -390,10 +410,10 @@
     gcj02towgs84Iterative: gcj02towgs84Iterative,
     wgs84tobd09: wgs84tobd09,
     bd09towgs84: bd09towgs84,
+    bd09towgs84Iterative: bd09towgs84Iterative,
     out_of_china: out_of_china,
     isInChina: isInChina,
     contains: isInChina,
-    isOutOfChina: isOutOfChina,
     getGridInfo: getGridInfo,
     constants: Object.freeze({
       PI: PI,

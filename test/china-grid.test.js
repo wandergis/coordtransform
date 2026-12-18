@@ -131,12 +131,12 @@ test('grid is an outer approximation with no false negatives on a sample', () =>
   assert.ok(falsePositives / sampleCount < 0.15);
 });
 
-test('contains alias, inverse and invalid input', () => {
+test('contains alias and invalid input', () => {
   assert.equal(chinaGrid.contains(116.404, 39.915), true);
-  assert.equal(chinaGrid.isOutOfChina(116.404, 39.915), false);
-  assert.equal(chinaGrid.isOutOfChina(139.6917, 35.6895), true);
   assert.equal(chinaGrid.isInChina('not-a-number', 39.915), false);
   assert.equal(chinaGrid.isInChina('116.404', '39.915'), true);
+  assert.equal(chinaGrid.isInChina(null, null), false);
+  assert.equal(chinaGrid.isInChina('', ''), false);
 });
 
 test('generated JSON and embedded UMD grid describe the same build', () => {

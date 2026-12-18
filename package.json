@@ -34,8 +34,10 @@
     "CITATION.cff",
     "docs/parameters.md",
     "docs/accuracy.md",
+    "docs/accuracy.en.md",
     "docs/degenerate-grid.md",
     "docs/point-in-china.md",
+    "docs/point-in-china.en.md",
     "docs/assets/",
     "docs/data/",
     "examples/",
@@ -78,7 +80,7 @@
   },
   "homepage": "https://github.com/wandergis/coordtransform#readme",
   "engines": {
-    "node": ">=20.19"
+    "node": ">=18"
   },
   "sideEffects": false,
   "devDependencies": {

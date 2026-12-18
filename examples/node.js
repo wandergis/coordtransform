@@ -18,7 +18,11 @@ const rows = [
     result: coordtransform.gcj02towgs84Approx(...input)
   },
   { conversion: 'WGS-84 -> BD-09', result: coordtransform.wgs84tobd09(...input) },
-  { conversion: 'BD-09 -> WGS-84', result: coordtransform.bd09towgs84(...input) }
+  { conversion: 'BD-09 -> WGS-84 (approximate)', result: coordtransform.bd09towgs84(...input) },
+  {
+    conversion: 'BD-09 -> WGS-84 (iterative)',
+    result: coordtransform.bd09towgs84Iterative(...input)
+  }
 ];
 
 for (const row of rows) {

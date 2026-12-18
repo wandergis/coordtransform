@@ -84,17 +84,22 @@ export function wgs84tobd09(lng: number | string, lat: number | string): Coordin
 /** Convert BD-09 to WGS-84 through GCJ-02, using the one-step inverse. */
 export function bd09towgs84(lng: number | string, lat: number | string): Coordinate;
 
+/** Convert BD-09 to WGS-84 through GCJ-02, using the iterative inverse. */
+export function bd09towgs84Iterative(
+  lng: number | string,
+  lat: number | string,
+  maxIterations?: number,
+  tolerance?: number
+): Coordinate;
+
 /** True when the point lies outside the legacy China rectangle used by coordinate conversions. */
 export function out_of_china(lng: number | string, lat: number | string): boolean;
 
-/** True when the point is covered by the adaptive China grid (DataV boundary + nine-dash fill). */
+/** True when a GCJ-02 point is covered by the adaptive China grid (DataV boundary + nine-dash fill). */
 export function isInChina(lng: number | string, lat: number | string): boolean;
 
 /** Alias of isInChina. */
 export function contains(lng: number | string, lat: number | string): boolean;
-
-/** Inverse of isInChina. */
-export function isOutOfChina(lng: number | string, lat: number | string): boolean;
 
 /** Adaptive China grid metadata. */
 export function getGridInfo(): ChinaGridInfo;
@@ -109,10 +114,10 @@ declare const coordtransform: {
   gcj02towgs84Iterative: typeof gcj02towgs84Iterative;
   wgs84tobd09: typeof wgs84tobd09;
   bd09towgs84: typeof bd09towgs84;
+  bd09towgs84Iterative: typeof bd09towgs84Iterative;
   out_of_china: typeof out_of_china;
   isInChina: typeof isInChina;
   contains: typeof contains;
-  isOutOfChina: typeof isOutOfChina;
   getGridInfo: typeof getGridInfo;
   constants: Constants;
 };

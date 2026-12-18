@@ -184,7 +184,8 @@
             ['GCJ-02 → WGS-84（固定点迭代）', coordtransform.gcj02towgs84Iterative(lng, lat)],
             ['GCJ-02 → BD-09', coordtransform.gcj02tobd09(lng, lat)],
             ['BD-09 → GCJ-02', coordtransform.bd09togcj02(lng, lat)],
-            ['WGS-84 → BD-09', coordtransform.wgs84tobd09(lng, lat)]
+            ['WGS-84 → BD-09', coordtransform.wgs84tobd09(lng, lat)],
+            ['BD-09 → WGS-84（固定点迭代）', coordtransform.bd09towgs84Iterative(lng, lat)]
           ];
 
           for (var i = 0; i < operations.length; i += 1) {

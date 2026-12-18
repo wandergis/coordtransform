@@ -1,6 +1,7 @@
 import coordtransform, {
   bd09togcj02,
   bd09towgs84,
+  bd09towgs84Iterative,
   constants,
   gcj02tobd09,
   gcj02towgs84Approx,
@@ -20,6 +21,7 @@ const oneStep: Coordinate = gcj02towgs84Approx(116.404, 39.915);
 const exact: Coordinate = gcj02towgs84Iterative(116.404, 39.915, 10, 1e-9);
 const wgsToBd: Coordinate = wgs84tobd09(116.404, 39.915);
 const bdToWgs: Coordinate = bd09towgs84(116.404, 39.915);
+const bdToWgsIterative: Coordinate = bd09towgs84Iterative(116.404, 39.915, 10, 1e-9);
 const outside: boolean = out_of_china(0, 0);
 const semiMajor: number = constants.KRASOVSKY_A;
 const inChina: boolean = isInChina(116.404, 39.915);
@@ -35,6 +37,7 @@ void [
   exact,
   wgsToBd,
   bdToWgs,
+  bdToWgsIterative,
   outside,
   semiMajor,
   inChina,

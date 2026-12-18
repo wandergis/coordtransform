@@ -62,8 +62,6 @@ test('grid predicate is exposed alongside the legacy rectangle', () => {
   assert.equal(coordtransform.out_of_china(0, 0), true);
   assert.equal(coordtransform.out_of_china(...BEIJING), false);
   assert.equal(coordtransform.out_of_china(115, 10), false);
-  assert.equal(coordtransform.isOutOfChina(0, 0), true);
-  assert.equal(coordtransform.isOutOfChina(115, 10), false);
   assert.equal(coordtransform.contains(115, 10), true);
   assert.deepEqual(coordtransform.constants.CHINA_BOUNDS, {
     minLng: 73.66,
@@ -111,12 +109,48 @@ test('direct conversions agree with the two-step chain', () => {
   const bdToWgs = coordtransform.bd09towgs84(...wgsToBd);
   const chainedBack = coordtransform.gcj02towgs84Approx(...coordtransform.bd09togcj02(...wgsToBd));
   closeTo(bdToWgs, chainedBack, 0, 'BD-09 -> WGS-84');
+
+  const bdToWgsIterative = coordtransform.bd09towgs84Iterative(...wgsToBd);
+  const chainedIterative = coordtransform.gcj02towgs84Iterative(
+    ...coordtransform.bd09togcj02(...wgsToBd)
+  );
+  closeTo(bdToWgsIterative, chainedIterative, 0, 'BD-09 -> WGS-84 iterative');
 });
 
-test('invalid input keeps the historical NaN result instead of throwing', () => {
-  const result = coordtransform.wgs84togcj02('not-a-number', 39.915);
-  assert.equal(Number.isNaN(result[0]), true);
-  assert.equal(result[1], 39.915);
+test('invalid input returns a pair of NaN values instead of throwing', () => {
+  for (const args of [
+    ['not-a-number', 39.915],
+    [null, null],
+    ['', ''],
+    [NaN, 39.915]
+  ]) {
+    const result = coordtransform.wgs84togcj02(...args);
+    assert.equal(Number.isNaN(result[0]), true, `${args}: lng`);
+    assert.equal(Number.isNaN(result[1]), true, `${args}: lat`);
+  }
+  assert.equal(coordtransform.isInChina(null, null), false);
+});
+
+test('legacy rectangle keeps open-interval boundaries', () => {
+  const b = coordtransform.constants.CHINA_BOUNDS;
+  assert.equal(coordtransform.out_of_china(b.minLng, 30), true);
+  assert.equal(coordtransform.out_of_china(b.maxLng, 30), true);
+  assert.equal(coordtransform.out_of_china(100, b.minLat), true);
+  assert.equal(coordtransform.out_of_china(100, b.maxLat), true);
+});
+
+test('iterative inverse supports custom options and stays bounded', () => {
+  const gcj = coordtransform.wgs84togcj02(...BEIJING);
+  const result = coordtransform.gcj02towgs84Iterative(gcj[0], gcj[1], 12, 1e-10);
+  const forward = coordtransform.wgs84togcj02(...result);
+  closeTo(forward, gcj, 1e-8, 'custom iterative inverse');
+});
+
+test('main and subpath grid predicates agree', () => {
+  const china = require('../lib/china-grid.js');
+  for (const point of [BEIJING, [115, 10], [139.6917, 35.6895], [0, 0]]) {
+    assert.equal(coordtransform.isInChina(...point), china.isInChina(...point));
+  }
 });
 
 test('constants are exposed and frozen', () => {

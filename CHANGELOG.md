@@ -12,13 +12,17 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Breaking
 
 - Inverse helpers are named `gcj02towgs84Approx` (one-step approximation) and
-  `gcj02towgs84Iterative` (fixed-point iterative inverse).
+  `gcj02towgs84Iterative` (fixed-point iterative inverse). The 2.x names
+  `gcj02towgs84` and `gcj02towgs84Exact` were renamed to them.
 
 ### Added
 
-- Public adaptive China-grid predicate `isInChina` / `contains` / `isOutOfChina` and
-  `getGridInfo` on the main entry; the legacy `out_of_china` rectangle and coordinate
+- Public adaptive China-grid predicate `isInChina` / `contains` and `getGridInfo` on the
+  main entry; the legacy `out_of_china` rectangle and coordinate
   conversion behavior stay unchanged.
+- `bd09towgs84Iterative` convenience helper for BD-09 to WGS-84 via the iterative inverse.
+- Invalid conversion input now consistently returns `[NaN, NaN]`; `isInChina` returns
+  `false` for invalid input.
 - Optional `coordtransform/china` subpath: adaptive bbox quadtree for point-in-China
   tests, generated from a DataV GeoAtlas `100000.json` country boundary snapshot.
   Default `maxDepth = 5`, 299 leaf bboxes, embedded UMD data, ESM entry and TypeScript

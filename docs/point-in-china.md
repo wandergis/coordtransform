@@ -115,14 +115,13 @@ import chinaGrid, { isInChina } from 'coordtransform/china';
 
 API：
 
-| 函数                     | 说明                                                                       |
-| ------------------------ | -------------------------------------------------------------------------- |
-| `isInChina(lng, lat)`    | 点是否落在任一叶子 bbox 内；非法输入返回 `false`                           |
-| `contains(lng, lat)`     | `isInChina` 的别名                                                         |
-| `isOutOfChina(lng, lat)` | `!isInChina(lng, lat)`                                                     |
-| `getGridInfo()`          | 返回 bbox、深度、节点/叶子数、深度分布、九段线填充信息、数据来源和 SHA-256 |
+| 函数                  | 说明                                                                       |
+| --------------------- | -------------------------------------------------------------------------- |
+| `isInChina(lng, lat)` | 点是否落在任一叶子 bbox 内；非法输入返回 `false`                           |
+| `contains(lng, lat)`  | `isInChina` 的别名                                                         |
+| `getGridInfo()`       | 返回 bbox、深度、节点/叶子数、深度分布、九段线填充信息、数据来源和 SHA-256 |
 
-输入顺序是 `[lng, lat]`，单位为十进制度；字符串数字会被转换。该子模块与主包的
+输入顺序是 `[lng, lat]`，单位为十进制度；网格输入应为 GCJ-02 坐标，数字字符串会被转换，非法输入返回 `false`。该子模块与主包的
 `out_of_china` 相互独立；主包坐标转换仍使用旧矩形，网格判定通过 `isInChina` 或本子路径单独使用。
 
 ## 4. 精度与性能取舍

@@ -41,7 +41,7 @@ GCJ-02 和 BD-09 没有公开的官方算法规范，本库实现的是社区广
 
 ### 3.1 默认一步近似
 
-`gcj02towgs84Approx` 保持 2.1.x 的公式：
+`gcj02towgs84Approx` 保持 2.1.x 的一步近似公式：
 
 ```text
 wgs ≈ 2 · gcj - forward(wgs = gcj)
@@ -78,8 +78,8 @@ wgs_{k+1} = wgs_k - (forward(wgs_k) - gcj)
 
 ![逆变换残差](assets/inverse-cdf.svg)
 
-建议：需要亚米级一致性时使用 `gcj02towgs84Iterative`；需要与 2.x 完全一致时保留默认
-`gcj02towgs84Approx`。两者都在同一份代码里，默认行为未变。
+建议：需要亚米级一致性时使用 `gcj02towgs84Iterative`；需要与旧公式相同的数值结果时使用
+`gcj02towgs84Approx`。
 
 ### 3.3 收敛与边界
 
@@ -121,17 +121,17 @@ BD-09 的逆变换同样是近似的（公式在极坐标上做逆扰动）。�
 
 ## 6. 数值兼容性
 
-GCJ-02 偏移公式、BD-09 转换公式、原有自矩形边界和四个转换路径的行为保持不变；
+GCJ-02 偏移公式、BD-09 转换公式、旧矩形边界和转换路径的行为保持不变；
 `out_of_china` 仍使用原矩形，因此坐标转换结果不受新网格影响。
 
 当前 API 中：
 
-- `gcj02towgs84Iterative` 替代了原先的迭代函数命名，`gcj02towgs84Approx` 对应一步近似；
-- `gcj02towgs84Iterative`、字符串输入、非法输入返回 `NaN`、函数名/参数顺序/返回数组结构、
-  UMD 全局 `coordtransform` 与 CommonJS 入口保持兼容；
+- `gcj02towgs84Approx` 对应一步近似，`gcj02towgs84Iterative` 对应固定点迭代；
+- `gcj02towgs84Iterative`、`bd09towgs84Iterative`、`isInChina` 等新接口已公开；
+- 非法转换输入统一返回 `[NaN, NaN]`，`isInChina` 对非法输入返回 `false`；
+- 函数名/参数顺序/返回数组结构、UMD 全局 `coordtransform` 与 CommonJS 入口保持兼容；
 - `constants.CHINA_BOUNDS` 仍为旧矩形；
-- 新增 `isInChina`、`contains`、`isOutOfChina`、`getGridInfo`，以及
-  `coordtransform/china` 子路径、ESM 入口和 TypeScript 声明。
+- 新增 `isInChina`、`contains`、`getGridInfo`，以及 `coordtransform/china` 子路径、ESM 入口和 TypeScript 声明。
 
 ## 7. 复现
 

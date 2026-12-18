@@ -16,7 +16,7 @@
 | --------------- | ----------------------------------------------------------- |
 | **支持坐标系**  | WGS-84、GCJ-02、BD-09                                       |
 | **输入 / 输出** | `(lng, lat)` 十进制度 → `[lng, lat]`                        |
-| **运行环境**    | 运行时零依赖；Node.js >= 20.19；浏览器通过 UMD 直接引用     |
+| **运行环境**    | 运行时零依赖；Node.js >= 18；浏览器通过 UMD 直接引用        |
 | **模块格式**    | CommonJS、ESM、浏览器 UMD/AMD、TypeScript                   |
 | **逆向方式**    | 快速一步近似；固定点迭代数值逆                              |
 | **中国范围**    | 基于 DataV GeoAtlas 边界 + 九段线范围填充的自适应 bbox 网格 |
@@ -57,8 +57,8 @@ const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
 </script>
 ```
 
-所有函数接收 `(lng, lat)`，返回 `[lng, lat]`。支持数字字符串；非法输入返回 `NaN`
-分量，不抛出异常。
+所有转换函数接收 `(lng, lat)`，返回 `[lng, lat]`。支持数字字符串；非法输入返回
+`[NaN, NaN]`，不抛出异常。`isInChina` 对非法输入返回 `false`。
 
 ### 示例输出
 
@@ -81,18 +81,27 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 
 | 函数                                                          | 用途                                                               |
 | ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `wgs84togcj02(lng, lat)`                                      | WGS-84 → GCJ-02；网格外返回原值                                    |
+| `wgs84togcj02(lng, lat)`                                      | WGS-84 → GCJ-02；旧矩形外返回原值                                  |
 | `gcj02tobd09(lng, lat)`                                       | GCJ-02 → BD-09                                                     |
 | `bd09togcj02(bdLng, bdLat)`                                   | BD-09 → GCJ-02                                                     |
 | `gcj02towgs84Approx(lng, lat)`                                | GCJ-02 → WGS-84；快速一步近似                                      |
 | `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | GCJ-02 → WGS-84；固定点迭代数值逆                                  |
 | `wgs84tobd09(lng, lat)`                                       | WGS-84 → BD-09，经 GCJ-02 中转                                     |
 | `bd09towgs84(lng, lat)`                                       | BD-09 → WGS-84，经 GCJ-02 中转，使用一步近似逆                     |
+| `bd09towgs84Iterative(lng, lat, maxIterations?, tolerance?)`  | BD-09 → WGS-84，经 GCJ-02 中转，使用迭代逆                         |
 | `out_of_china(lng, lat)`                                      | 坐标转换使用的旧中国矩形判断                                       |
 | `isInChina(lng, lat)` / `contains(lng, lat)`                  | 判断是否在自适应中国网格之内                                       |
-| `isOutOfChina(lng, lat)`                                      | `isInChina` 的逆判断（自适应网格）                                 |
 | `getGridInfo()`                                               | 网格 bbox、深度、叶子数、九段线填充元数据和校验和                  |
 | `constants`                                                   | 只读的 `PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS` |
+
+### 从 2.x 升级
+
+| 2.x 逆变换名称      | 3.0.0 名称              |
+| ------------------- | ----------------------- |
+| `gcj02towgs84`      | `gcj02towgs84Approx`    |
+| `gcj02towgs84Exact` | `gcj02towgs84Iterative` |
+
+`out_of_china` 保留原有矩形行为；需要自适应网格判定时使用 `isInChina`。
 
 ## 中国范围点判定
 
@@ -100,20 +109,27 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 使用的旧矩形 `out_of_china` 相互独立：
 
 ```js
-const { isInChina, contains, isOutOfChina, getGridInfo } = require('coordtransform/china');
+const { isInChina, contains, getGridInfo } = require('coordtransform/china');
 
 isInChina(116.404, 39.915); // true，北京
 isInChina(139.6917, 35.6895); // false，东京
 isInChina(115, 10); // true，九段线范围内海域
 contains(115, 10); // true
-isOutOfChina(0, 0); // true
 getGridInfo().leafCount; // 299
+
+// 网格输入应为 GCJ-02；WGS-84 需先转换：
+const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
+isInChina(gcj[0], gcj[1]); // true
+
+// 旧矩形和网格相互独立：
+coordtransform.out_of_china(106.9, 47.9); // false，旧矩形
+isInChina(106.9, 47.9); // false，自适应网格
 ```
 
 浏览器中加载 `lib/china-grid.js` 会得到全局对象 `coordtransformChina`；`index.js`
 也在 `coordtransform` 上暴露同一组函数。
 
-网格由 DataV GeoAtlas `100000.json` 和派生的南海九段线填充面构建：
+网格输入应为 **GCJ-02** 坐标；它由 DataV GeoAtlas `100000.json` 和派生的南海九段线填充面构建：
 
 - 根 bbox：`[73.5023, 3.3971, 135.0957, 53.5633]`，坐标保留 4 位小数；
 - 5 层四叉树，**299 个叶子 bbox**，最大格子约 `1.9248° × 1.5677°`（南北约 174 km）；
@@ -121,8 +137,9 @@ getGridInfo().leafCount; // 299
 - 九段线填充内部 10,000 个采样点覆盖率 **100%**；
 - 基准中每秒约 1,400–1,700 万次点查询。
 
-网格是外包近似，边界附近最多可能接受一个边界格之外的区域。数据来源、构建方式、
-深度取舍和限制见 [docs/point-in-china.md](docs/point-in-china.md)。
+**边界提示**：网格是外包近似，最大格子约 `1.9248° × 1.5677°`，边界附近最多可能接受
+一个边界格之外的区域，不应作为精确国界使用。数据来源、构建方式、深度取舍和限制见
+[docs/point-in-china.md](docs/point-in-china.md)（[英文摘要](docs/point-in-china.en.md)）。
 
 ## 精度与限制
 
@@ -159,15 +176,15 @@ GCJ-02 和 BD-09 没有公开的官方算法规范。本库实现的是社区广
 实现细节和可复现的校验记录在 `docs/`：
 
 - [docs/parameters.md](docs/parameters.md)：常量、单位、公式、边界条件和来源
-- [docs/accuracy.md](docs/accuracy.md)：误差定义、逆变换和兼容性
-- [docs/point-in-china.md](docs/point-in-china.md)：DataV 边界、九段线填充和网格取舍
+- [docs/accuracy.md](docs/accuracy.md)：误差定义、逆变换和兼容性（[英文摘要](docs/accuracy.en.md)）
+- [docs/point-in-china.md](docs/point-in-china.md)：DataV 边界、九段线填充和网格取舍（[英文摘要](docs/point-in-china.en.md)）
 - [docs/degenerate-grid.md](docs/degenerate-grid.md)：GCJ-02 偏移场的网格近似评估
 - [docs/assets/](docs/assets/)：示意图和图表
 - [examples/](examples/)：Node.js 和浏览器示例
 
 ## 开发
 
-要求 Node.js >= 20.19（推荐 22，见 `.nvmrc`）。
+运行时支持 Node.js >= 18；开发和测试工具要求 Node.js >= 20.19（推荐 22，见 `.nvmrc`）。
 
 ```bash
 npm install

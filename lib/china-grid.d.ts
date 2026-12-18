@@ -45,16 +45,12 @@ export function isInChina(lng: number | string, lat: number | string): boolean;
 /** Alias of `isInChina`. */
 export function contains(lng: number | string, lat: number | string): boolean;
 
-/** Inverse of `isInChina`. */
-export function isOutOfChina(lng: number | string, lat: number | string): boolean;
-
 /** Metadata describing the embedded grid, including source checksum. */
 export function getGridInfo(): ChinaGridInfo;
 
 declare const chinaGrid: {
   isInChina: typeof isInChina;
   contains: typeof contains;
-  isOutOfChina: typeof isOutOfChina;
   getGridInfo: typeof getGridInfo;
 };
 
