@@ -67,6 +67,14 @@ coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.9164042
 coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
+## 在线地图工具
+
+![coordtransform 地图工具](docs/assets/examples-map.png)
+
+在线体验：[https://wandergis.github.io/coordtransform/](https://wandergis.github.io/coordtransform/)
+
+支持 MapLibre 多底图切换、GCJ-02 / WGS-84 转换、地图点拾取，以及 CSV / GeoJSON / JSON 数据上传、原始坐标系对比、目标坐标系转换与导出。
+
 ## 能做什么
 
 | 能力     | 接口                                                                                                                                    |

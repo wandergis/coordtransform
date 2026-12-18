@@ -456,6 +456,105 @@
         margin-top: 4px;
       }
 
+      .upload-zone {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 86px;
+        padding: 14px;
+        border: 1px dashed #94a3b8;
+        border-radius: 10px;
+        color: var(--muted);
+        background: #f8fafc;
+        text-align: center;
+        cursor: pointer;
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .upload-zone:hover,
+      .upload-zone.dragover {
+        border-color: var(--accent);
+        background: #f0fdfa;
+      }
+
+      .upload-zone input[type='file'] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .upload-zone strong {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .upload-zone span {
+        font-size: 11px;
+      }
+
+      .upload-controls[hidden] {
+        display: none;
+      }
+
+      .upload-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .segmented.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .segmented.three button {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+
+      .upload-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .upload-actions select {
+        padding: 8px 6px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        color: var(--text);
+        background: #fff;
+        font-size: 11px;
+      }
+
+      .upload-actions .primary-button {
+        flex: 1;
+        min-width: 112px;
+      }
+
+      .upload-actions .copy-button {
+        padding: 8px 10px;
+      }
+
+      .upload-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        margin-right: 4px;
+        border-radius: 50%;
+        background: #e11d48;
+        vertical-align: 1px;
+      }
+
       .map-error {
         position: absolute;
         left: 50%;
@@ -646,6 +745,64 @@
             <p class="result-note" id="gridNote">—</p>
           </section>
 
+          <section class="section" aria-labelledby="uploadTitle">
+            <div class="section-head">
+              <h2 class="section-title" id="uploadTitle">数据图层</h2>
+              <span class="section-hint">CSV / GeoJSON / JSON</span>
+            </div>
+            <label class="upload-zone" id="uploadZone">
+              <input
+                id="fileInput"
+                type="file"
+                accept=".csv,.json,.geojson,text/csv,application/json,application/geo+json"
+              />
+              <strong>选择或拖拽数据文件</strong>
+              <span>本地解析，不上传服务器</span>
+            </label>
+            <div class="status-line" id="uploadStatus" role="status">尚未加载数据</div>
+            <div class="upload-controls" id="uploadControls" hidden>
+              <div class="field">
+                数据原始坐标系 source CRS
+                <div class="segmented three" role="group" aria-label="数据原始坐标系">
+                  <button type="button" data-upload-source="WGS-84" aria-pressed="true">
+                    WGS-84
+                  </button>
+                  <button type="button" data-upload-source="GCJ-02" aria-pressed="false">
+                    GCJ-02
+                  </button>
+                  <button type="button" data-upload-source="BD-09" aria-pressed="false">
+                    BD-09
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                目标坐标系 target CRS
+                <div class="segmented three" role="group" aria-label="目标坐标系">
+                  <button type="button" data-upload-target="WGS-84" aria-pressed="true">
+                    WGS-84
+                  </button>
+                  <button type="button" data-upload-target="GCJ-02" aria-pressed="false">
+                    GCJ-02
+                  </button>
+                  <button type="button" data-upload-target="BD-09" aria-pressed="false">
+                    BD-09
+                  </button>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <select id="exportFormat" aria-label="导出格式">
+                  <option value="geojson">GeoJSON</option>
+                  <option value="csv">CSV</option>
+                  <option value="json">JSON</option>
+                </select>
+                <button class="primary-button" id="exportButton" type="button">导出转换结果</button>
+                <button class="copy-button" id="clearUpload" type="button">清除</button>
+              </div>
+              <p class="result-note" id="uploadInfo">—</p>
+              <p class="result-note" id="targetPreview">—</p>
+            </div>
+          </section>
+
           <details class="details">
             <summary>说明与底图限制</summary>
             <ul>
@@ -756,7 +913,16 @@
           sourceSystem: 'WGS-84',
           wgs: null,
           gcj: null,
-          pendingCenter: null
+          pendingCenter: null,
+          upload: {
+            features: [],
+            sourceCrs: 'WGS-84',
+            targetCrs: 'WGS-84',
+            format: 'geojson',
+            fileName: '',
+            invalidCount: 0,
+            note: ''
+          }
         };
 
         var map;
@@ -978,6 +1144,795 @@
           }
         }
 
+        var LNG_ALIASES = ['lng', 'lon', 'long', 'longitude', '经度', 'x', 'xcoord', '经度值'];
+        var LAT_ALIASES = ['lat', 'latitude', '纬度', 'y', 'ycoord', '纬度值'];
+
+        function normalizeKey(value) {
+          return String(value || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[\s_\-()（）]/g, '');
+        }
+
+        function isValidLngLat(lng, lat) {
+          return (
+            isFinite(lng) && isFinite(lat) && lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
+          );
+        }
+
+        function pointToWgs(point, crs) {
+          if (crs === 'GCJ-02') return ct.gcj02towgs84(point[0], point[1]);
+          if (crs === 'BD-09') {
+            var gcj = ct.bd09togcj02(point[0], point[1]);
+            return ct.gcj02towgs84(gcj[0], gcj[1]);
+          }
+          return [point[0], point[1]];
+        }
+
+        function wgsToCrs(wgs, crs) {
+          if (crs === 'GCJ-02') return ct.wgs84togcj02(wgs[0], wgs[1]);
+          if (crs === 'BD-09') {
+            var gcj = ct.wgs84togcj02(wgs[0], wgs[1]);
+            return ct.gcj02tobd09(gcj[0], gcj[1]);
+          }
+          return [wgs[0], wgs[1]];
+        }
+
+        function convertPoint(point, fromCrs, toCrs) {
+          if (fromCrs === toCrs) return [point[0], point[1]];
+          return wgsToCrs(pointToWgs(point, fromCrs), toCrs);
+        }
+
+        function transformGeometry(geometry, fromCrs, toCrs) {
+          if (!geometry) return geometry;
+          if (geometry.type === 'GeometryCollection') {
+            return {
+              type: 'GeometryCollection',
+              geometries: geometry.geometries.map(function (item) {
+                return transformGeometry(item, fromCrs, toCrs);
+              })
+            };
+          }
+          function walk(coords) {
+            if (typeof coords[0] === 'number') {
+              return convertPoint(coords, fromCrs, toCrs);
+            }
+            return coords.map(walk);
+          }
+          return { type: geometry.type, coordinates: walk(geometry.coordinates) };
+        }
+
+        function getFirstCoordinate(geometry) {
+          if (!geometry) return null;
+          if (geometry.type === 'GeometryCollection') {
+            for (var i = 0; i < geometry.geometries.length; i += 1) {
+              var found = getFirstCoordinate(geometry.geometries[i]);
+              if (found) return found;
+            }
+            return null;
+          }
+          function walk(coords) {
+            if (typeof coords[0] === 'number') return coords;
+            for (var i = 0; i < coords.length; i += 1) {
+              var result = walk(coords[i]);
+              if (result) return result;
+            }
+            return null;
+          }
+          return geometry.coordinates ? walk(geometry.coordinates) : null;
+        }
+
+        function validateGeometry(geometry) {
+          if (!geometry) return false;
+          if (geometry.type === 'GeometryCollection') {
+            return geometry.geometries.every(validateGeometry);
+          }
+          if (!Array.isArray(geometry.coordinates)) return false;
+          function walk(coords) {
+            if (!Array.isArray(coords)) return false;
+            if (typeof coords[0] === 'number') {
+              return coords.length >= 2 && isValidLngLat(coords[0], coords[1]);
+            }
+            return coords.length > 0 && coords.every(walk);
+          }
+          return walk(geometry.coordinates);
+        }
+
+        function makePointFeature(lng, lat, properties) {
+          return {
+            type: 'Feature',
+            properties: properties || {},
+            geometry: { type: 'Point', coordinates: [lng, lat] }
+          };
+        }
+
+        function detectDelimiter(text) {
+          var firstLine = text.split(/\r?\n/)[0] || '';
+          var counts = { ',': 0, ';': 0, '\t': 0 };
+          var quoted = false;
+          for (var i = 0; i < firstLine.length; i += 1) {
+            var ch = firstLine[i];
+            if (ch === '"') quoted = !quoted;
+            else if (!quoted && Object.prototype.hasOwnProperty.call(counts, ch)) counts[ch] += 1;
+          }
+          return Object.keys(counts).reduce(function (best, current) {
+            return counts[current] > counts[best] ? current : best;
+          }, ',');
+        }
+
+        function parseDelimitedRows(text, delimiter) {
+          var rows = [];
+          var row = [];
+          var cell = '';
+          var quoted = false;
+          for (var i = 0; i < text.length; i += 1) {
+            var ch = text[i];
+            if (quoted) {
+              if (ch === '"') {
+                if (text[i + 1] === '"') {
+                  cell += '"';
+                  i += 1;
+                } else {
+                  quoted = false;
+                }
+              } else {
+                cell += ch;
+              }
+            } else if (ch === '"') {
+              quoted = true;
+            } else if (ch === delimiter) {
+              row.push(cell);
+              cell = '';
+            } else if (ch === '\n') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+            } else if (ch !== '\r') {
+              cell += ch;
+            }
+          }
+          if (cell !== '' || row.length > 0) {
+            row.push(cell);
+            rows.push(row);
+          }
+          return rows.filter(function (item) {
+            return item.some(function (value) {
+              return String(value).trim() !== '';
+            });
+          });
+        }
+
+        function findKeyIndex(headers, aliases) {
+          for (var i = 0; i < headers.length; i += 1) {
+            if (aliases.indexOf(normalizeKey(headers[i])) !== -1) return i;
+          }
+          return -1;
+        }
+
+        function findNumericColumns(rows, startIndex) {
+          var columns = [];
+          var sample = rows.slice(startIndex, startIndex + 20);
+          var width = rows[0] ? rows[0].length : 0;
+          for (var col = 0; col < width; col += 1) {
+            var numeric = 0;
+            sample.forEach(function (row) {
+              var value = row[col];
+              if (value !== undefined && value !== '' && isFinite(Number(value))) numeric += 1;
+            });
+            if (numeric >= Math.max(1, sample.length * 0.8)) columns.push(col);
+          }
+          return columns;
+        }
+
+        function parseCsvText(text) {
+          var delimiter = detectDelimiter(text);
+          var rows = parseDelimitedRows(text, delimiter);
+          if (rows.length === 0) throw new Error('CSV 为空');
+          var first = rows[0];
+          var headers;
+          var lngIndex;
+          var latIndex;
+          var start = 1;
+          var hasHeader = !isFinite(Number(first[0])) || !isFinite(Number(first[1]));
+          if (hasHeader) {
+            headers = first.map(function (item) {
+              return String(item).trim();
+            });
+            lngIndex = findKeyIndex(headers, LNG_ALIASES);
+            latIndex = findKeyIndex(headers, LAT_ALIASES);
+            if (lngIndex === -1 || latIndex === -1) {
+              var numericColumns = findNumericColumns(rows, 1);
+              if (numericColumns.length < 2) {
+                throw new Error('CSV 中未识别到经度/纬度列');
+              }
+              lngIndex = numericColumns[0];
+              latIndex = numericColumns[1];
+            }
+          } else {
+            headers = first.map(function (_, index) {
+              return 'col' + (index + 1);
+            });
+            lngIndex = 0;
+            latIndex = 1;
+            start = 0;
+          }
+
+          var features = [];
+          var invalid = 0;
+          for (var i = start; i < rows.length; i += 1) {
+            var row = rows[i];
+            var lng = Number(row[lngIndex]);
+            var lat = Number(row[latIndex]);
+            if (!isValidLngLat(lng, lat)) {
+              invalid += 1;
+              continue;
+            }
+            var properties = {};
+            headers.forEach(function (header, index) {
+              if (!header || index === lngIndex || index === latIndex) return;
+              properties[header] = row[index] === undefined ? '' : row[index];
+            });
+            features.push(makePointFeature(lng, lat, properties));
+          }
+          if (features.length === 0) throw new Error('CSV 中没有有效的经纬度记录');
+          return { features: features, format: 'csv', invalidCount: invalid, crs: null, note: '' };
+        }
+
+        function detectGeoJsonCrs(data) {
+          if (!data || !data.crs) return null;
+          var name =
+            (data.crs.properties && (data.crs.properties.name || data.crs.properties.href)) ||
+            data.crs.name ||
+            '';
+          var upper = String(name).toUpperCase();
+          if (upper.indexOf('GCJ') !== -1) return 'GCJ-02';
+          if (upper.indexOf('BD-09') !== -1 || upper.indexOf('BAIDU') !== -1) return 'BD-09';
+          if (
+            upper.indexOf('WGS') !== -1 ||
+            upper.indexOf('CRS84') !== -1 ||
+            upper.indexOf('4326') !== -1 ||
+            upper.indexOf('4490') !== -1
+          ) {
+            return 'WGS-84';
+          }
+          return null;
+        }
+
+        function parseGeoJsonData(data, fileName) {
+          var features;
+          if (data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+            features = data.features;
+          } else if (data.type === 'Feature') {
+            features = [data];
+          } else if (data.type && data.coordinates) {
+            features = [{ type: 'Feature', properties: {}, geometry: data }];
+          } else {
+            throw new Error('不是有效的 GeoJSON');
+          }
+          var valid = [];
+          var invalid = 0;
+          features.forEach(function (feature) {
+            if (!feature || !feature.geometry || !validateGeometry(feature.geometry)) {
+              invalid += 1;
+              return;
+            }
+            valid.push({
+              type: 'Feature',
+              properties: feature.properties || {},
+              geometry: feature.geometry
+            });
+          });
+          if (valid.length === 0) throw new Error('GeoJSON 中没有有效的坐标数据');
+          return {
+            features: valid,
+            format: 'geojson',
+            invalidCount: invalid,
+            crs: detectGeoJsonCrs(data),
+            note: ''
+          };
+        }
+
+        function findObjectCoordKeys(object) {
+          var lngKey = null;
+          var latKey = null;
+          Object.keys(object).forEach(function (key) {
+            var normalized = normalizeKey(key);
+            if (LNG_ALIASES.indexOf(normalized) !== -1 && lngKey === null) lngKey = key;
+            if (LAT_ALIASES.indexOf(normalized) !== -1 && latKey === null) latKey = key;
+          });
+          return { lngKey: lngKey, latKey: latKey };
+        }
+
+        function parseRecordObjects(records, fileName) {
+          var features = [];
+          var invalid = 0;
+          records.forEach(function (record) {
+            if (!record || typeof record !== 'object' || Array.isArray(record)) {
+              invalid += 1;
+              return;
+            }
+            var keys = findObjectCoordKeys(record);
+            if (!keys.lngKey || !keys.latKey) {
+              invalid += 1;
+              return;
+            }
+            var lng = Number(record[keys.lngKey]);
+            var lat = Number(record[keys.latKey]);
+            if (!isValidLngLat(lng, lat)) {
+              invalid += 1;
+              return;
+            }
+            var properties = {};
+            Object.keys(record).forEach(function (key) {
+              if (key === keys.lngKey || key === keys.latKey) return;
+              properties[key] = record[key];
+            });
+            features.push(makePointFeature(lng, lat, properties));
+          });
+          if (features.length === 0) throw new Error('JSON 中没有有效的经纬度记录');
+          return { features: features, format: 'json', invalidCount: invalid, crs: null, note: '' };
+        }
+
+        function parseJsonData(data, fileName) {
+          if (!data) throw new Error('JSON 为空');
+          if (
+            data.type === 'FeatureCollection' ||
+            data.type === 'Feature' ||
+            (data.type && data.coordinates)
+          ) {
+            return parseGeoJsonData(data, fileName);
+          }
+          if (Array.isArray(data)) {
+            if (
+              data.length > 0 &&
+              Array.isArray(data[0]) &&
+              data[0].length >= 2 &&
+              typeof data[0][0] === 'number'
+            ) {
+              var features = [];
+              var invalid = 0;
+              data.forEach(function (pair) {
+                if (!Array.isArray(pair) || !isValidLngLat(Number(pair[0]), Number(pair[1]))) {
+                  invalid += 1;
+                  return;
+                }
+                features.push(makePointFeature(Number(pair[0]), Number(pair[1]), {}));
+              });
+              if (features.length === 0) throw new Error('JSON 坐标数组中没有有效记录');
+              return {
+                features: features,
+                format: 'json',
+                invalidCount: invalid,
+                crs: null,
+                note: ''
+              };
+            }
+            return parseRecordObjects(data, fileName);
+          }
+          if (typeof data === 'object') {
+            var candidateKeys = ['features', 'data', 'points', 'items', 'records', 'rows'];
+            for (var i = 0; i < candidateKeys.length; i += 1) {
+              var key = candidateKeys[i];
+              if (Array.isArray(data[key])) {
+                if (key === 'features') {
+                  return parseGeoJsonData(
+                    { type: 'FeatureCollection', features: data[key], crs: data.crs },
+                    fileName
+                  );
+                }
+                return parseRecordObjects(data[key], fileName);
+              }
+            }
+            var single = parseRecordObjects([data], fileName);
+            return single;
+          }
+          throw new Error('无法识别 JSON 数据结构');
+        }
+
+        function parseFileText(text, fileName) {
+          var trimmed = String(text || '')
+            .replace(/^\uFEFF/, '')
+            .trim();
+          if (!trimmed) throw new Error('文件内容为空');
+          var isJsonName = /\.(geojson|json)$/i.test(fileName || '');
+          if (isJsonName || trimmed[0] === '{' || trimmed[0] === '[') {
+            try {
+              return parseJsonData(JSON.parse(trimmed), fileName);
+            } catch (error) {
+              if (isJsonName || trimmed[0] === '{' || trimmed[0] === '[') {
+                throw new Error('JSON 解析失败：' + error.message);
+              }
+            }
+          }
+          return parseCsvText(trimmed);
+        }
+
+        function guessSourceCrs(parsed, fileName) {
+          if (parsed.crs) {
+            return { crs: parsed.crs, note: '根据文件 CRS 元数据推断' };
+          }
+          var lower = String(fileName || '').toLowerCase();
+          if (lower.indexOf('gcj') !== -1) return { crs: 'GCJ-02', note: '根据文件名推断' };
+          if (lower.indexOf('bd09') !== -1 || lower.indexOf('baidu') !== -1) {
+            return { crs: 'BD-09', note: '根据文件名推断' };
+          }
+          if (lower.indexOf('wgs') !== -1) return { crs: 'WGS-84', note: '根据文件名推断' };
+          var allOutside = true;
+          var checked = 0;
+          for (var i = 0; i < parsed.features.length && checked < 100; i += 1) {
+            var point = getFirstCoordinate(parsed.features[i].geometry);
+            if (!point) continue;
+            checked += 1;
+            if (!ct.out_of_china(point[0], point[1])) {
+              allOutside = false;
+              break;
+            }
+          }
+          if (checked > 0 && allOutside) {
+            return { crs: 'WGS-84', note: '坐标位于中国旧矩形范围外，默认 WGS-84' };
+          }
+          return {
+            crs: 'WGS-84',
+            note: '无法仅凭坐标唯一确定，默认 WGS-84；请切换 source CRS 与底图对比'
+          };
+        }
+
+        function readFileText(file) {
+          if (file.arrayBuffer) {
+            return file
+              .arrayBuffer()
+              .then(function (buffer) {
+                try {
+                  return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+                } catch (error) {
+                  try {
+                    return new TextDecoder('gb18030').decode(buffer);
+                  } catch (fallbackError) {
+                    return new TextDecoder().decode(buffer);
+                  }
+                }
+              })
+              .catch(function () {
+                return file.text();
+              });
+          }
+          return file.text();
+        }
+
+        var uploadStatus = document.getElementById('uploadStatus');
+        var uploadControls = document.getElementById('uploadControls');
+        var uploadInfo = document.getElementById('uploadInfo');
+        var targetPreview = document.getElementById('targetPreview');
+        var exportFormat = document.getElementById('exportFormat');
+        var uploadZone = document.getElementById('uploadZone');
+
+        function uploadGeoJsonInCrs(crs) {
+          return {
+            type: 'FeatureCollection',
+            features: state.upload.features.map(function (feature) {
+              return {
+                type: 'Feature',
+                properties: feature.properties,
+                geometry: transformGeometry(feature.geometry, state.upload.sourceCrs, crs)
+              };
+            })
+          };
+        }
+
+        function renderUploadLayer() {
+          if (!map || !mapReady) return;
+          var base = BASEMAPS[state.currentBase];
+          var data = uploadGeoJsonInCrs(base.system);
+          var source = map.getSource('uploaded-data');
+          if (!source) {
+            map.addSource('uploaded-data', { type: 'geojson', data: data });
+            map.addLayer({
+              id: 'uploaded-fill',
+              type: 'fill',
+              source: 'uploaded-data',
+              filter: ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]],
+              paint: { 'fill-color': '#e11d48', 'fill-opacity': 0.18 }
+            });
+            map.addLayer({
+              id: 'uploaded-line',
+              type: 'line',
+              source: 'uploaded-data',
+              filter: [
+                'in',
+                ['geometry-type'],
+                ['literal', ['LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']]
+              ],
+              paint: { 'line-color': '#e11d48', 'line-width': 2 }
+            });
+            map.addLayer({
+              id: 'uploaded-point',
+              type: 'circle',
+              source: 'uploaded-data',
+              filter: ['in', ['geometry-type'], ['literal', ['Point', 'MultiPoint']]],
+              paint: {
+                'circle-radius': 5,
+                'circle-color': '#e11d48',
+                'circle-stroke-width': 1.5,
+                'circle-stroke-color': '#ffffff'
+              }
+            });
+          } else {
+            source.setData(data);
+          }
+        }
+
+        function updateUploadButtons() {
+          document.querySelectorAll('[data-upload-source]').forEach(function (button) {
+            button.setAttribute(
+              'aria-pressed',
+              button.getAttribute('data-upload-source') === state.upload.sourceCrs
+                ? 'true'
+                : 'false'
+            );
+          });
+          document.querySelectorAll('[data-upload-target]').forEach(function (button) {
+            button.setAttribute(
+              'aria-pressed',
+              button.getAttribute('data-upload-target') === state.upload.targetCrs
+                ? 'true'
+                : 'false'
+            );
+          });
+        }
+
+        function updateUploadUI() {
+          var hasData = state.upload.features.length > 0;
+          uploadControls.hidden = !hasData;
+          updateUploadButtons();
+          if (!hasData) return;
+          var info =
+            '已加载 ' +
+            state.upload.features.length +
+            ' 个要素' +
+            (state.upload.invalidCount
+              ? '，跳过 ' + state.upload.invalidCount + ' 条无效记录'
+              : '') +
+            ' · ' +
+            state.upload.fileName;
+          if (state.upload.note) info += ' · ' + state.upload.note;
+          uploadInfo.textContent = info;
+
+          var firstFeature = state.upload.features[0];
+          var firstPoint = firstFeature ? getFirstCoordinate(firstFeature.geometry) : null;
+          if (firstPoint) {
+            var targetPoint = convertPoint(
+              firstPoint,
+              state.upload.sourceCrs,
+              state.upload.targetCrs
+            );
+            targetPreview.textContent =
+              '示例点（source → target）：' +
+              formatPair(targetPoint) +
+              ' · 地图按当前底图坐标系叠加';
+          } else {
+            targetPreview.textContent = '地图按当前底图坐标系叠加；导出使用目标坐标系。';
+          }
+        }
+
+        function fitToUpload() {
+          if (!map || !mapReady || state.upload.features.length === 0) return;
+          var base = BASEMAPS[state.currentBase];
+          var minX = Infinity;
+          var minY = Infinity;
+          var maxX = -Infinity;
+          var maxY = -Infinity;
+          function extend(coords) {
+            if (typeof coords[0] === 'number') {
+              var point = convertPoint(coords, state.upload.sourceCrs, base.system);
+              minX = Math.min(minX, point[0]);
+              maxX = Math.max(maxX, point[0]);
+              minY = Math.min(minY, point[1]);
+              maxY = Math.max(maxY, point[1]);
+              return;
+            }
+            coords.forEach(extend);
+          }
+          state.upload.features.forEach(function (feature) {
+            var geometry = feature.geometry;
+            if (geometry.type === 'GeometryCollection') {
+              geometry.geometries.forEach(function (item) {
+                if (item.coordinates) extend(item.coordinates);
+              });
+            } else if (geometry.coordinates) {
+              extend(geometry.coordinates);
+            }
+          });
+          if (!isFinite(minX) || !isFinite(maxX)) return;
+          if (maxX - minX < 1e-6 && maxY - minY < 1e-6) {
+            map.jumpTo({ center: [minX, minY], zoom: 12 });
+          } else {
+            map.fitBounds(
+              [
+                [minX, minY],
+                [maxX, maxY]
+              ],
+              { padding: 40, maxZoom: 14, duration: 0 }
+            );
+          }
+        }
+
+        function loadUploadFile(file) {
+          if (!file) return;
+          uploadStatus.className = 'status-line';
+          uploadStatus.textContent = '正在解析 ' + file.name + '…';
+          readFileText(file)
+            .then(function (text) {
+              var parsed = parseFileText(text, file.name);
+              var guess = guessSourceCrs(parsed, file.name);
+              state.upload.features = parsed.features;
+              state.upload.format = parsed.format;
+              state.upload.invalidCount = parsed.invalidCount || 0;
+              state.upload.fileName = file.name;
+              state.upload.note = guess.note;
+              state.upload.sourceCrs = guess.crs;
+              state.upload.targetCrs = 'WGS-84';
+              exportFormat.value =
+                parsed.format === 'csv' ? 'csv' : parsed.format === 'json' ? 'json' : 'geojson';
+              updateUploadUI();
+              renderUploadLayer();
+              fitToUpload();
+              uploadStatus.className = 'status-line';
+              uploadStatus.textContent =
+                '已加载 ' + parsed.features.length + ' 个要素，source CRS 默认 ' + guess.crs + '。';
+            })
+            .catch(function (error) {
+              uploadStatus.className = 'status-line error';
+              uploadStatus.textContent = '解析失败：' + error.message;
+            });
+        }
+
+        function clearUpload() {
+          state.upload.features = [];
+          state.upload.fileName = '';
+          state.upload.invalidCount = 0;
+          state.upload.note = '';
+          uploadStatus.className = 'status-line';
+          uploadStatus.textContent = '尚未加载数据';
+          uploadControls.hidden = true;
+          var source = map && map.getSource('uploaded-data');
+          if (source) source.setData({ type: 'FeatureCollection', features: [] });
+          var input = document.getElementById('fileInput');
+          if (input) input.value = '';
+        }
+
+        function csvCell(value) {
+          var text = value === null || value === undefined ? '' : String(value);
+          if (/[",\r\n]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+          return text;
+        }
+
+        function geometryCoordinates(geometry, result) {
+          if (!geometry) return;
+          if (geometry.type === 'GeometryCollection') {
+            geometry.geometries.forEach(function (item) {
+              geometryCoordinates(item, result);
+            });
+            return;
+          }
+          function walk(coords) {
+            if (typeof coords[0] === 'number') {
+              result.push(coords);
+              return;
+            }
+            coords.forEach(walk);
+          }
+          if (geometry.coordinates) walk(geometry.coordinates);
+        }
+
+        function exportUploadData() {
+          if (state.upload.features.length === 0) {
+            uploadStatus.className = 'status-line error';
+            uploadStatus.textContent = '没有可导出的数据。';
+            return;
+          }
+          var target = state.upload.targetCrs;
+          var transformed = state.upload.features.map(function (feature) {
+            return {
+              type: 'Feature',
+              properties: feature.properties || {},
+              geometry: transformGeometry(feature.geometry, state.upload.sourceCrs, target)
+            };
+          });
+          var format = exportFormat.value;
+          var content;
+          var mime;
+          var extension;
+          if (format === 'geojson') {
+            content = JSON.stringify(
+              {
+                type: 'FeatureCollection',
+                name: 'coordtransform-converted',
+                features: transformed
+              },
+              null,
+              2
+            );
+            mime = 'application/geo+json';
+            extension = 'geojson';
+          } else if (format === 'csv') {
+            var keys = [];
+            var hasMulti = false;
+            transformed.forEach(function (feature) {
+              var coords = [];
+              geometryCoordinates(feature.geometry, coords);
+              if (coords.length > 1) hasMulti = true;
+              Object.keys(feature.properties || {}).forEach(function (key) {
+                if (keys.indexOf(key) === -1) keys.push(key);
+              });
+            });
+            var header = ['lng', 'lat'];
+            if (hasMulti) header.push('vertex_index');
+            keys.forEach(function (key) {
+              header.push(key);
+            });
+            var lines = [header.map(csvCell).join(',')];
+            transformed.forEach(function (feature) {
+              var coords = [];
+              geometryCoordinates(feature.geometry, coords);
+              coords.forEach(function (coord, index) {
+                var row = [coord[0], coord[1]];
+                if (hasMulti) row.push(index);
+                keys.forEach(function (key) {
+                  row.push(feature.properties ? feature.properties[key] : '');
+                });
+                lines.push(row.map(csvCell).join(','));
+              });
+            });
+            content = lines.join('\n') + '\n';
+            mime = 'text/csv';
+            extension = 'csv';
+          } else {
+            var allPoints = transformed.every(function (feature) {
+              return feature.geometry && feature.geometry.type === 'Point';
+            });
+            if (allPoints) {
+              content = JSON.stringify(
+                transformed.map(function (feature) {
+                  var properties = Object.assign({}, feature.properties || {});
+                  properties.lng = feature.geometry.coordinates[0];
+                  properties.lat = feature.geometry.coordinates[1];
+                  return properties;
+                }),
+                null,
+                2
+              );
+            } else {
+              content = JSON.stringify(
+                {
+                  sourceCrs: state.upload.sourceCrs,
+                  targetCrs: target,
+                  type: 'FeatureCollection',
+                  features: transformed
+                },
+                null,
+                2
+              );
+            }
+            mime = 'application/json';
+            extension = 'json';
+          }
+          var baseName = (state.upload.fileName || 'data').replace(/\.[^.]+$/, '');
+          var blob = new Blob([content], { type: mime + ';charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = baseName + '-' + target + '.' + extension;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1000);
+          uploadStatus.className = 'status-line';
+          uploadStatus.textContent = '已导出 ' + link.download;
+        }
+
         function initMap() {
           if (!window.maplibregl || !window.coordtransform) {
             showMapError('地图库或 coordtransform 加载失败，请检查网络后刷新。');
@@ -1001,6 +1956,7 @@
             mapReady = true;
             updateMarker();
             updateCursorReadout();
+            renderUploadLayer();
           });
           map.on('style.load', function () {
             if (state.pendingCenter) {
@@ -1013,6 +1969,7 @@
             }
             updateMarker();
             updateCursorReadout();
+            renderUploadLayer();
           });
           map.on('moveend', updateCursorReadout);
           map.on('click', function (event) {
@@ -1057,6 +2014,39 @@
               copyText(formatPair(point), button);
             });
           });
+          document.getElementById('fileInput').addEventListener('change', function (event) {
+            var file = event.target.files && event.target.files[0];
+            if (file) loadUploadFile(file);
+          });
+          uploadZone.addEventListener('dragover', function (event) {
+            event.preventDefault();
+            uploadZone.classList.add('dragover');
+          });
+          uploadZone.addEventListener('dragleave', function () {
+            uploadZone.classList.remove('dragover');
+          });
+          uploadZone.addEventListener('drop', function (event) {
+            event.preventDefault();
+            uploadZone.classList.remove('dragover');
+            var file =
+              event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+            if (file) loadUploadFile(file);
+          });
+          document.querySelectorAll('[data-upload-source]').forEach(function (button) {
+            button.addEventListener('click', function () {
+              state.upload.sourceCrs = button.getAttribute('data-upload-source');
+              updateUploadUI();
+              renderUploadLayer();
+            });
+          });
+          document.querySelectorAll('[data-upload-target]').forEach(function (button) {
+            button.addEventListener('click', function () {
+              state.upload.targetCrs = button.getAttribute('data-upload-target');
+              updateUploadUI();
+            });
+          });
+          document.getElementById('exportButton').addEventListener('click', exportUploadData);
+          document.getElementById('clearUpload').addEventListener('click', clearUpload);
         }
 
         state.wgs = defaultWgs.slice();

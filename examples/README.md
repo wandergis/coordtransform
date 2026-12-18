@@ -9,6 +9,9 @@
 - 底图切换时自动换算中心点与选点坐标；
 - 点击地图拾取点位，查看 WGS-84 / GCJ-02 / BD-09 结果；
 - 手动输入经纬度并选择输入坐标系，支持复制结果；
+- 上传 CSV / GeoJSON / JSON 数据文件，自动判断是否为地理数据并给出 source CRS 候选；
+- 切换 source CRS 时实时叠加显示，用于与底图对比确认原始坐标系；
+- 选择 target CRS 查看坐标预览，并导出为 GeoJSON / CSV / JSON；
 - 显示 `coordtransform` 的中国范围网格判定结果；
 - 移动端布局。
 
@@ -50,6 +53,21 @@ https://wandergis.github.io/coordtransform/
 首次使用时在 GitHub 仓库 **Settings → Pages → Build and deployment** 中将 Source 设为
 **GitHub Actions**，然后运行 `Pages` workflow 即可。部署产物会把根目录的 `index.js`
 和 `lib/china-grid.js` 一起放到站点中，因此页面里的 `../index.js` 可以正常加载。
+
+### 数据文件上传与导出
+
+- 支持 CSV（自动识别逗号/分号/Tab、表头、`lng/lat` 等列名）、GeoJSON、JSON 点数据/对象数组；
+- 文件只在浏览器本地解析，不上传服务器；
+- 无法仅凭坐标确定坐标系时默认 WGS-84，提示用户切换 source CRS 并与底图对比；
+- 地图叠加始终按当前底图坐标系显示，便于校验 source；
+- target CRS 用于示例坐标预览和导出，支持 GeoJSON / CSV / JSON；
+- 示例数据可在本地自行准备，例如 CSV：
+
+```csv
+name,lng,lat
+北京,116.404,39.915
+上海,121.474,31.2304
+```
 
 ### 坐标转换说明
 
