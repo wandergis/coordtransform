@@ -68,6 +68,14 @@ coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.9164042
 coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
+## Online map tool
+
+![coordtransform map tool](docs/assets/examples-map.png)
+
+Live demo: [https://wandergis.github.io/coordtransform/](https://wandergis.github.io/coordtransform/)
+
+Includes MapLibre basemap switching, GCJ-02 / WGS-84 conversion, map point picking, and CSV / GeoJSON / JSON upload with source-CRS comparison, target-CRS conversion and export.
+
 ## What it covers
 
 | Capability            | API                                                                                                                                     |
@@ -108,7 +116,7 @@ isInChina(139.6917, 35.6895); // false — Tokyo
 - [`docs/parameters.md`](docs/parameters.md) — constants, units, formulas and sources
 - [`docs/accuracy.en.md`](docs/accuracy.en.md) — error definitions, inverse methods and compatibility
 - [`docs/point-in-china.en.md`](docs/point-in-china.en.md) — China grid construction and trade-offs
-- [`examples/`](examples/) — Node.js and browser examples
+- [`examples/`](examples/) — Node.js example and MapLibre map demo
 
 ## Development
 

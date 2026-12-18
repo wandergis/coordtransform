@@ -67,6 +67,14 @@ coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.9164042
 coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
+## 在线地图工具
+
+![coordtransform 地图工具](docs/assets/examples-map.png)
+
+在线体验：[https://wandergis.github.io/coordtransform/](https://wandergis.github.io/coordtransform/)
+
+支持 MapLibre 多底图切换、GCJ-02 / WGS-84 转换、地图点拾取，以及 CSV / GeoJSON / JSON 数据上传、原始坐标系对比、目标坐标系转换与导出。
+
 ## 能做什么
 
 | 能力     | 接口                                                                                                                                    |
@@ -103,7 +111,7 @@ isInChina(139.6917, 35.6895); // false，东京
 - [`docs/parameters.md`](docs/parameters.md)：常量、单位、公式与来源
 - [`docs/accuracy.md`](docs/accuracy.md)：误差定义、逆变换与兼容性
 - [`docs/point-in-china.md`](docs/point-in-china.md)：中国范围网格构建与精度取舍
-- [`examples/`](examples/)：Node.js 和浏览器示例
+- [`examples/`](examples/)：Node.js 示例与 MapLibre 地图演示页
 
 ## 开发
 
