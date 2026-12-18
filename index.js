@@ -263,8 +263,7 @@
    * Convert GCJ-02 to WGS-84 using the historical one-step approximation.
    * `wgs = 2 * gcj - forward(wgs = gcj)`. It is fast but leaves a residual
    * (measured mean ≈ 0.92 m, P95 ≈ 2.34 m, max ≈ 4.25 m over the China grid).
-   * Use `gcj02towgs84Iterative` when sub-metre consistency matters. The default
-   * `gcj02towgs84` is an alias of `gcj02towgs84Approx` for backward compatibility.
+   * Use `gcj02towgs84Iterative` when sub-metre consistency matters.
    * @param {number|string} lng GCJ-02 longitude, decimal degrees.
    * @param {number|string} lat GCJ-02 latitude, decimal degrees.
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
@@ -332,15 +331,6 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Deprecated aliases for the two inverse methods
-  // ---------------------------------------------------------------------------
-
-  /** @deprecated Use `gcj02towgs84Approx`. */
-  var gcj02towgs84 = gcj02towgs84Approx;
-  /** @deprecated Use `gcj02towgs84Iterative`. */
-  var gcj02towgs84Exact = gcj02towgs84Iterative;
-
-  // ---------------------------------------------------------------------------
   // Convenience conversions
   // ---------------------------------------------------------------------------
 
@@ -377,8 +367,6 @@
     wgs84togcj02: wgs84togcj02,
     gcj02towgs84Approx: gcj02towgs84Approx,
     gcj02towgs84Iterative: gcj02towgs84Iterative,
-    gcj02towgs84: gcj02towgs84,
-    gcj02towgs84Exact: gcj02towgs84Exact,
     wgs84tobd09: wgs84tobd09,
     bd09towgs84: bd09towgs84,
     out_of_china: out_of_china,

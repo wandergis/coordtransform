@@ -95,9 +95,6 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 | `getGridInfo()`                                               | Grid bbox, depth, leaf count, nine-dash fill metadata and checksum |
 | `constants`                                                   | Frozen `PI`, `X_PI`, `KRASOVSKY_A`, `KRASOVSKY_EE`, `CHINA_BOUNDS` |
 
-Legacy inverse names are kept as deprecated aliases: `gcj02towgs84` → `gcj02towgs84Approx`
-and `gcj02towgs84Exact` → `gcj02towgs84Iterative`.
-
 ## Point-in-China check
 
 The same grid is available from the main package and as the optional

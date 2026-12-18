@@ -101,11 +101,6 @@ test('one-step inverse remains the compatible default', () => {
   assert.ok(Math.abs(oneStep[1] - exact[1]) < 1e-5);
 });
 
-test('deprecated inverse names remain aliases', () => {
-  assert.equal(coordtransform.gcj02towgs84, coordtransform.gcj02towgs84Approx);
-  assert.equal(coordtransform.gcj02towgs84Exact, coordtransform.gcj02towgs84Iterative);
-});
-
 test('direct conversions agree with the two-step chain', () => {
   const wgsToBd = coordtransform.wgs84tobd09(...BEIJING);
   const chained = coordtransform.gcj02tobd09(...coordtransform.wgs84togcj02(...BEIJING));

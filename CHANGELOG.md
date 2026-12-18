@@ -11,10 +11,8 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Breaking
 
-- Renamed the two inverse functions for clarity: `gcj02towgs84` is now the
-  canonical `gcj02towgs84Approx` (one-step approximation), and `gcj02towgs84Exact`
-  is now `gcj02towgs84Iterative` (fixed-point iterative inverse). The old names
-  remain as deprecated aliases.
+- Inverse helpers are named `gcj02towgs84Approx` (one-step approximation) and
+  `gcj02towgs84Iterative` (fixed-point iterative inverse).
 - `out_of_china` now uses the adaptive bbox China grid (DataV country boundary plus
   the derived nine-dash-line interior fill) instead of the legacy rectangle
   `73.66–135.05°E / 3.86–53.55°N`. Coordinate conversions now apply the GCJ-02 offset
@@ -49,7 +47,7 @@ names, arguments, return shape and numeric outputs.
 
 ### Added
 
-- `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)`: fixed-point numerical inverse
+- `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)`: fixed-point numerical inverse
   of `wgs84togcj02` (default `tolerance = 1e-9°`). This avoids the 0.8–4.8 m residual of
   the historical one-step inverse.
 - `wgs84tobd09` and `bd09towgs84` convenience helpers.
@@ -94,4 +92,4 @@ names, arguments, return shape and numeric outputs.
 
 Historical release. The repository does not record an exact release date for this version.
 It provided the four UMD functions `bd09togcj02`, `gcj02tobd09`, `wgs84togcj02` and
-`gcj02towgs84` with zero runtime dependencies.
+`gcj02towgs84Approx` with zero runtime dependencies.

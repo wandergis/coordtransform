@@ -94,9 +94,6 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 | `getGridInfo()`                                               | 网格 bbox、深度、叶子数、九段线填充元数据和校验和                  |
 | `constants`                                                   | 只读的 `PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS` |
 
-旧逆变换名称保留为已弃用别名：`gcj02towgs84` → `gcj02towgs84Approx`，
-`gcj02towgs84Exact` → `gcj02towgs84Iterative`。
-
 ## 中国范围点判定
 
 同一份网格可以从主包或可选的 `coordtransform/china` 子路径使用：

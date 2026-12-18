@@ -78,17 +78,6 @@ export function gcj02towgs84Iterative(
   tolerance?: number
 ): Coordinate;
 
-/** @deprecated Use `gcj02towgs84Approx`. */
-export function gcj02towgs84(lng: number | string, lat: number | string): Coordinate;
-
-/** @deprecated Use `gcj02towgs84Iterative`. */
-export function gcj02towgs84Exact(
-  lng: number | string,
-  lat: number | string,
-  maxIterations?: number,
-  tolerance?: number
-): Coordinate;
-
 /** Convert WGS-84 to BD-09 through GCJ-02. */
 export function wgs84tobd09(lng: number | string, lat: number | string): Coordinate;
 
@@ -118,8 +107,6 @@ declare const coordtransform: {
   wgs84togcj02: typeof wgs84togcj02;
   gcj02towgs84Approx: typeof gcj02towgs84Approx;
   gcj02towgs84Iterative: typeof gcj02towgs84Iterative;
-  gcj02towgs84: typeof gcj02towgs84;
-  gcj02towgs84Exact: typeof gcj02towgs84Exact;
   wgs84tobd09: typeof wgs84tobd09;
   bd09towgs84: typeof bd09towgs84;
   out_of_china: typeof out_of_china;
