@@ -73,9 +73,16 @@ function ringCentroid(ring) {
   return [sx / points.length, sy / points.length];
 }
 
+function round4(value) {
+  return Number(value.toFixed(4));
+}
+
 function buildSeaFill(jdGeometry) {
-  const centroids = jdGeometry.coordinates.map((polygon) => ringCentroid(polygon[0]));
-  const ring = [...centroids, ...NORTHERN_CLOSURE, centroids[0]];
+  const centroids = jdGeometry.coordinates
+    .map((polygon) => ringCentroid(polygon[0]))
+    .map((point) => [round4(point[0]), round4(point[1])]);
+  const closure = NORTHERN_CLOSURE.map((point) => [round4(point[0]), round4(point[1])]);
+  const ring = [...centroids, ...closure, centroids[0]];
   return {
     type: 'Feature',
     properties: {
@@ -84,7 +91,7 @@ function buildSeaFill(jdGeometry) {
       kind: 'derived-sea-fill',
       note: 'Centroids of the DataV 100000_JD dashes connected in order and closed with a simplified northern coastline; cartographic approximation, not an official boundary.',
       source: 'DataV GeoAtlas 100000_JD.json',
-      closurePoints: NORTHERN_CLOSURE
+      closurePoints: closure
     },
     geometry: {
       type: 'Polygon',

@@ -24,6 +24,7 @@ export interface ChinaGridInfo {
   readonly coordinateSystem: 'GCJ-02';
   readonly bbox: [number, number, number, number];
   readonly maxDepth: number;
+  readonly decimals: number;
   readonly cellSizeDegrees: [number, number];
   readonly internalNodeCount: number;
   readonly leafCount: number;

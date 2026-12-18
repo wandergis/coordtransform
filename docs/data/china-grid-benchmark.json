@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T03:58:52.504Z",
+  "generatedAt": "2026-12-18T04:12:02.170Z",
   "runtime": {
     "node": "v22.22.0",
     "platform": "darwin",
@@ -35,8 +35,8 @@
     },
     "speed": {
       "sampleCount": 500000,
-      "elapsedMs": 4.100633000000016,
-      "operationsPerSecond": 121932394.34009287,
+      "elapsedMs": 4.270556999999826,
+      "operationsPerSecond": 117080746.14155024,
       "sink": 513390
     }
   },
@@ -52,24 +52,24 @@
         "4": 106
       },
       "cellSizeDegrees": [
-        3.849582187500001,
-        3.135381695625
+        3.8496,
+        3.1354
       ],
       "childrenJsonBytes": 516,
       "classification": {
         "tp": 72369,
-        "fp": 29357,
+        "fp": 29358,
         "fn": 0,
-        "tn": 98274,
-        "precision": 0.7114110453571358,
+        "tn": 98273,
+        "precision": 0.7114040520215872,
         "recall": 1,
-        "falsePositiveRate": 0.146785,
+        "falsePositiveRate": 0.14679,
         "falseNegativeRate": 0
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 28.914232000000084,
-        "operationsPerSecond": 17292522.24302546,
+        "elapsedMs": 32.139364000000114,
+        "operationsPerSecond": 15557246.247934408,
         "sink": 264640
       }
     },
@@ -85,24 +85,24 @@
         "5": 270
       },
       "cellSizeDegrees": [
-        1.9247910937500006,
-        1.5676908478125
+        1.9248,
+        1.5677
       ],
       "childrenJsonBytes": 1361,
       "classification": {
         "tp": 72369,
-        "fp": 17221,
+        "fp": 17222,
         "fn": 0,
-        "tn": 110410,
-        "precision": 0.8077798861480076,
+        "tn": 110409,
+        "precision": 0.8077708698418368,
         "recall": 1,
-        "falsePositiveRate": 0.086105,
+        "falsePositiveRate": 0.08611,
         "falseNegativeRate": 0
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 31.26791000000003,
-        "operationsPerSecond": 15990835.33245425,
+        "elapsedMs": 34.498571000000084,
+        "operationsPerSecond": 14493353.942109626,
         "sink": 233257
       }
     },
@@ -119,25 +119,25 @@
         "6": 658
       },
       "cellSizeDegrees": [
-        0.9623955468750003,
-        0.78384542390625
+        0.9624,
+        0.7838
       ],
       "childrenJsonBytes": 3517,
       "classification": {
         "tp": 72369,
-        "fp": 10132,
+        "fp": 10133,
         "fn": 0,
-        "tn": 117499,
-        "precision": 0.8771893674016072,
+        "tn": 117498,
+        "precision": 0.8771787350609682,
         "recall": 1,
-        "falsePositiveRate": 0.05066,
+        "falsePositiveRate": 0.050665,
         "falseNegativeRate": 0
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 33.33692999999994,
-        "operationsPerSecond": 14998381.674617337,
-        "sink": 214854
+        "elapsedMs": 33.30481499999996,
+        "operationsPerSecond": 15012844.238888599,
+        "sink": 214855
       }
     },
     {
@@ -154,8 +154,8 @@
         "7": 1476
       },
       "cellSizeDegrees": [
-        0.48119777343750014,
-        0.391922711953125
+        0.4812,
+        0.3919
       ],
       "childrenJsonBytes": 8509,
       "classification": {
@@ -170,9 +170,9 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.000792000000274,
-        "operationsPerSecond": 14705539.800366884,
-        "sink": 203039
+        "elapsedMs": 36.34833099999969,
+        "operationsPerSecond": 13755789.777528005,
+        "sink": 203042
       }
     },
     {
@@ -190,8 +190,8 @@
         "8": 3220
       },
       "cellSizeDegrees": [
-        0.24059888671875007,
-        0.1959613559765625
+        0.2406,
+        0.196
       ],
       "childrenJsonBytes": 20193,
       "classification": {
@@ -206,17 +206,17 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 35.86909199999991,
-        "operationsPerSecond": 13939577.84044272,
-        "sink": 196572
+        "elapsedMs": 35.099752999999964,
+        "operationsPerSecond": 14245114.48841251,
+        "sink": 196573
       }
     },
     {
       "maxDepth": 9,
       "internalNodeCount": 3943,
-      "leafCount": 8544,
-      "insideLeafCount": 4072,
-      "boundaryLeafCount": 4472,
+      "leafCount": 8545,
+      "insideLeafCount": 4071,
+      "boundaryLeafCount": 4474,
       "leafDepthCounts": {
         "3": 6,
         "4": 23,
@@ -224,28 +224,28 @@
         "6": 196,
         "7": 469,
         "8": 1083,
-        "9": 6698
+        "9": 6699
       },
       "cellSizeDegrees": [
-        0.12029944335937504,
-        0.09798067798828125
+        0.1203,
+        0.098
       ],
-      "childrenJsonBytes": 45550,
+      "childrenJsonBytes": 45549,
       "classification": {
         "tp": 72369,
-        "fp": 1577,
+        "fp": 1579,
         "fn": 0,
-        "tn": 126054,
-        "precision": 0.9786736267005652,
+        "tn": 126052,
+        "precision": 0.9786471574620004,
         "recall": 1,
-        "falsePositiveRate": 0.007885,
+        "falsePositiveRate": 0.007895,
         "falseNegativeRate": 0
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.22856299999967,
-        "operationsPerSecond": 14607683.062826939,
-        "sink": 192852
+        "elapsedMs": 36.152586000000156,
+        "operationsPerSecond": 13830269.292492598,
+        "sink": 192853
       }
     }
   ],
@@ -255,15 +255,16 @@
       "type": "china-bbox-grid",
       "coordinateSystem": "GCJ-02",
       "bbox": [
-        73.502355,
-        3.39716187,
-        135.09567,
-        53.563269
+        73.5023,
+        3.3971,
+        135.0957,
+        53.5633
       ],
       "maxDepth": 5,
+      "decimals": 4,
       "cellSizeDegrees": [
-        1.9247910937500006,
-        1.5676908478125
+        1.9248,
+        1.5677
       ],
       "internalNodeCount": 136,
       "leafCount": 299,
@@ -278,7 +279,7 @@
         "included": true,
         "source": "Derived from DataV 100000_JD dashes + simplified northern closure",
         "url": "data/source/south-china-sea-fill.geojson",
-        "sha256": "1a5fcc77df0e9a65503b0df9a7cac47c3bb2ee72e83369b13c807c8fd8dfacab",
+        "sha256": "d04c4c59b99128226ed71fb8c99f97932c1a77e518e85727daa43c4d26382a8c",
         "note": "Outer fill polygon closes the nine-dash line with a simplified northern coastline; cartographic approximation, not an official boundary."
       },
       "source": {
@@ -290,25 +291,25 @@
     },
     "classification": {
       "tp": 72369,
-      "fp": 17221,
+      "fp": 17222,
       "fn": 0,
-      "tn": 110410,
-      "precision": 0.8077798861480076,
+      "tn": 110409,
+      "precision": 0.8077708698418368,
       "recall": 1,
-      "falsePositiveRate": 0.086105,
+      "falsePositiveRate": 0.08611,
       "falseNegativeRate": 0
     },
     "speed": {
       "sampleCount": 500000,
-      "elapsedMs": 28.752971999999772,
-      "operationsPerSecond": 17389506.726470012,
+      "elapsedMs": 29.106837999999698,
+      "operationsPerSecond": 17178094.02725247,
       "sink": 233257
     }
   },
   "polygonReferenceSpeed": {
     "sampleCount": 50000,
-    "elapsedMs": 754.2015469999997,
-    "operationsPerSecond": 66295.27637391603,
+    "elapsedMs": 762.3766999999998,
+    "operationsPerSecond": 65584.37580791755,
     "sink": 25508
   }
 }

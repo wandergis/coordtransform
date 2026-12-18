@@ -12,7 +12,7 @@
 - 九段线 SHA-256：`00a63c0058f81ee3e3d436a5e6882746f54b986430e0ed712e77a2c34a17ca9c`
 - 九段线填充面：`south-china-sea-fill.geojson`（由 `scripts/build-south-china-sea-fill.js`
   从九段线质心与简化北部闭合折线派生）
-- 填充面 SHA-256：`1a5fcc77df0e9a65503b0df9a7cac47c3bb2ee72e83369b13c807c8fd8dfacab`
+- 填充面 SHA-256：`d04c4c59b99128226ed71fb8c99f97932c1a77e518e85727daa43c4d26382a8c`
 - 坐标系：GCJ-02（DataV 地图组件/GeoAtlas 数据体系；详见阿里云 DataV 文档
   <https://help.aliyun.com/zh/datav/datav-6-0/user-guide/map-data-format>）
 

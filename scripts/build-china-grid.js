@@ -188,21 +188,39 @@ function segmentIntersectsRect(edge, bounds) {
   return true;
 }
 
+function roundTo(value, decimals) {
+  const scale = 10 ** decimals;
+  if (value < 0) return -Math.round(-value * scale) / scale;
+  return Math.round(value * scale) / scale;
+}
+
+function roundBboxOutward(bbox, decimals) {
+  const scale = 10 ** decimals;
+  return [
+    Math.floor(bbox[0] * scale) / scale,
+    Math.floor(bbox[1] * scale) / scale,
+    Math.ceil(bbox[2] * scale) / scale,
+    Math.ceil(bbox[3] * scale) / scale
+  ];
+}
+
 function buildChinaGrid(geometry, options = {}) {
   const maxDepth = options.maxDepth === undefined ? 5 : options.maxDepth;
+  const decimals = options.decimals === undefined ? 4 : options.decimals;
   if (!Number.isInteger(maxDepth) || maxDepth < 1) {
     throw new TypeError('maxDepth must be an integer >= 1');
   }
   const polygons = normalizePolygons(geometry);
   const pointInChina = createPointInChina(polygons);
   const allEdges = createEdges(polygons);
-  const bbox = [Infinity, Infinity, -Infinity, -Infinity];
+  const rawBbox = [Infinity, Infinity, -Infinity, -Infinity];
   for (const polygon of polygons) {
-    bbox[0] = Math.min(bbox[0], polygon.bbox[0]);
-    bbox[1] = Math.min(bbox[1], polygon.bbox[1]);
-    bbox[2] = Math.max(bbox[2], polygon.bbox[2]);
-    bbox[3] = Math.max(bbox[3], polygon.bbox[3]);
+    rawBbox[0] = Math.min(rawBbox[0], polygon.bbox[0]);
+    rawBbox[1] = Math.min(rawBbox[1], polygon.bbox[1]);
+    rawBbox[2] = Math.max(rawBbox[2], polygon.bbox[2]);
+    rawBbox[3] = Math.max(rawBbox[3], polygon.bbox[3]);
   }
+  const bbox = roundBboxOutward(rawBbox, decimals);
 
   const children = [];
   const leafDepthCounts = {};
@@ -273,7 +291,11 @@ function buildChinaGrid(geometry, options = {}) {
     coordinateSystem: 'GCJ-02',
     bbox,
     maxDepth,
-    cellSizeDegrees: [(bbox[2] - bbox[0]) / 2 ** maxDepth, (bbox[3] - bbox[1]) / 2 ** maxDepth],
+    decimals,
+    cellSizeDegrees: [
+      roundTo((bbox[2] - bbox[0]) / 2 ** maxDepth, decimals),
+      roundTo((bbox[3] - bbox[1]) / 2 ** maxDepth, decimals)
+    ],
     internalNodeCount: children.length / 4,
     leafCount: insideLeafCount + boundaryLeafCount,
     insideLeafCount,
@@ -354,6 +376,7 @@ function renderUmd(data, sourceInfo) {
       coordinateSystem: GRID.coordinateSystem,
       bbox: GRID.bbox.slice(),
       maxDepth: GRID.maxDepth,
+      decimals: GRID.decimals,
       cellSizeDegrees: GRID.cellSizeDegrees.slice(),
       internalNodeCount: GRID.internalNodeCount,
       leafCount: GRID.leafCount,
@@ -387,6 +410,7 @@ function main() {
   const outJs = path.resolve(args['out-js'] || DEFAULT_OUT_JS);
   const seaFillPath = path.resolve(args['sea-fill'] || DEFAULT_SEA_FILL);
   const maxDepth = args['max-depth'] === undefined ? 5 : Number(args['max-depth']);
+  const decimals = args.decimals === undefined ? 4 : Number(args.decimals);
 
   const countryGeometry = loadCountryGeometry(inputPath);
   const seaFillGeometry = loadSeaFillGeometry(seaFillPath);
@@ -398,7 +422,7 @@ function main() {
     sha256: sha256(seaFillPath),
     note: 'Outer fill polygon closes the nine-dash line with a simplified northern coastline; cartographic approximation, not an official boundary.'
   };
-  const grid = buildChinaGrid(geometry, { maxDepth, nineDashFill });
+  const grid = buildChinaGrid(geometry, { maxDepth, decimals, nineDashFill });
   const sourceInfo = {
     name: 'DataV GeoAtlas (country 100000.json + nine-dash fill)',
     url: args['source-url'] || DEFAULT_SOURCE_URL,
@@ -425,6 +449,8 @@ if (require.main === module) main();
 
 module.exports = {
   buildChinaGrid,
+  roundTo,
+  roundBboxOutward,
   loadCountryGeometry,
   loadSeaFillGeometry,
   mergeGeometries,

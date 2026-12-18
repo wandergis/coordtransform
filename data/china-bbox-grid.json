@@ -3,15 +3,16 @@
   "type": "china-bbox-grid",
   "coordinateSystem": "GCJ-02",
   "bbox": [
-    73.502355,
-    3.39716187,
-    135.09567,
-    53.563269
+    73.5023,
+    3.3971,
+    135.0957,
+    53.5633
   ],
   "maxDepth": 5,
+  "decimals": 4,
   "cellSizeDegrees": [
-    1.9247910937500006,
-    1.5676908478125
+    1.9248,
+    1.5677
   ],
   "internalNodeCount": 136,
   "leafCount": 299,
@@ -572,7 +573,7 @@
     "included": true,
     "source": "Derived from DataV 100000_JD dashes + simplified northern closure",
     "url": "data/source/south-china-sea-fill.geojson",
-    "sha256": "1a5fcc77df0e9a65503b0df9a7cac47c3bb2ee72e83369b13c807c8fd8dfacab",
+    "sha256": "d04c4c59b99128226ed71fb8c99f97932c1a77e518e85727daa43c4d26382a8c",
     "note": "Outer fill polygon closes the nine-dash line with a simplified northern coastline; cartographic approximation, not an official boundary."
   },
   "source": {
