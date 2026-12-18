@@ -1,26 +1,91 @@
 {
   "name": "coordtransform",
-  "version": "2.1.2",
-  "description": "A common coordinate systems conversion module!",
+  "version": "2.2.0",
+  "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09 (China map coordinates).",
   "main": "index.js",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./china": {
+      "types": "./lib/china-grid.d.ts",
+      "import": "./lib/china-grid.mjs",
+      "require": "./lib/china-grid.js",
+      "default": "./lib/china-grid.js"
+    },
+    "./package.json": "./package.json",
+    "./index.js": "./index.js",
+    "./index": "./index.js",
+    "./index.mjs": "./index.mjs",
+    "./index.d.ts": "./index.d.ts"
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "lib/",
+    "data/",
+    "README.en.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "docs/parameters.md",
+    "docs/accuracy.md",
+    "docs/accuracy.en.md",
+    "docs/point-in-china.md",
+    "docs/point-in-china.en.md",
+    "docs/assets/",
+    "examples/",
+    "scripts/"
+  ],
   "scripts": {
-    "test": "node test/app.js"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/core.test.js test/accuracy.test.js test/china-grid.test.js test/umd.test.js",
+    "test:coverage": "node --test --experimental-test-coverage test/core.test.js test/accuracy.test.js test/china-grid.test.js test/umd.test.js",
+    "test:types": "tsc -p tsconfig.types.json",
+    "build:china-grid": "node scripts/build-china-grid.js",
+    "prepublishOnly": "npm run lint && npm run test && npm run test:types",
+    "build:china-sea-fill": "node scripts/build-south-china-sea-fill.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://wandergis@github.com/wandergis/coordtransform.git"
+    "url": "git+https://github.com/wandergis/coordtransform.git"
   },
   "keywords": [
     "coordinate",
+    "coordinates",
     "wgs84",
-    "bd09",
     "gcj02",
+    "bd09",
+    "china",
+    "geojson",
     "transform"
   ],
-  "author": "wandergis",
+  "author": "Wandergis",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/wandergis/coordtransform/issues"
   },
-  "homepage": "http://wandergis.github.io/coordtransform"
+  "homepage": "https://github.com/wandergis/coordtransform#readme",
+  "engines": {
+    "node": ">=14"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-formatter-unix": "^9.0.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

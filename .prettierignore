@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+docs/assets/
+data/
+lib/china-grid.js
+package-lock.json
+LICENSE

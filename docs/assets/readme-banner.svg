@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-label="coordtransform: WGS-84, GCJ-02 and BD-09 coordinate conversion">
+  <title>coordtransform: WGS-84, GCJ-02 and BD-09 coordinate conversion</title>
+  <rect width="1200" height="260" fill="#f8fafc"/>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200"/>
+    <path d="M120 0V260M240 0V260M360 0V260M480 0V260M600 0V260M720 0V260M840 0V260M960 0V260M1080 0V260"/>
+  </g>
+  <rect x="0" y="0" width="8" height="260" fill="#2563eb"/>
+  <text x="56" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" fill="#0f172a">coordtransform</text>
+  <text x="58" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#475569">WGS-84  ·  GCJ-02  ·  BD-09</text>
+  <text x="58" y="174" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">Zero-dependency JavaScript  ·  CommonJS / ESM / UMD / TypeScript</text>
+
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <rect x="700" y="86" width="132" height="58" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="766" y="121" font-size="16" font-weight="600" fill="#2563eb" text-anchor="middle">WGS-84</text>
+
+    <rect x="872" y="86" width="132" height="58" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+    <text x="938" y="121" font-size="16" font-weight="600" fill="#ea580c" text-anchor="middle">GCJ-02</text>
+
+    <rect x="1044" y="86" width="112" height="58" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <text x="1100" y="121" font-size="16" font-weight="600" fill="#059669" text-anchor="middle">BD-09</text>
+
+    <path d="M832 115H866" stroke="#2563eb" stroke-width="2"/>
+    <path d="M862 109L868 115L862 121" fill="none" stroke="#2563eb" stroke-width="2"/>
+    <path d="M1004 115H1038" stroke="#ea580c" stroke-width="2"/>
+    <path d="M1034 109L1040 115L1034 121" fill="none" stroke="#ea580c" stroke-width="2"/>
+
+    <text x="700" y="170" font-size="12" fill="#64748b">coordinate conversion</text>
+    <text x="872" y="170" font-size="12" fill="#64748b">optional China grid</text>
+  </g>
+</svg>

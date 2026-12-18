@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>coordtransform 浏览器示例</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --text: #111827;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --accent: #1d4ed8;
+        --bg: #f8fafc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 20px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.5;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 28px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      fieldset {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px 16px;
+        margin: 0 0 20px;
+      }
+      legend {
+        padding: 0 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .inputs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      input {
+        width: 180px;
+        padding: 8px 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font: inherit;
+        color: var(--text);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .status {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: #eff6ff;
+        color: var(--accent);
+        font-size: 13px;
+      }
+      .status.error {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>coordtransform 浏览器示例</h1>
+      <p>
+        输入十进制度的经度和纬度，查看 WGS-84、GCJ-02 与 BD-09 的转换结果。坐标系顺序为
+        <code>[lng, lat]</code>。
+      </p>
+
+      <fieldset>
+        <legend>输入坐标</legend>
+        <div class="inputs">
+          <label>
+            经度 (lng)
+            <input id="lng" type="number" step="any" value="116.404" />
+          </label>
+          <label>
+            纬度 (lat)
+            <input id="lat" type="number" step="any" value="39.915" />
+          </label>
+        </div>
+      </fieldset>
+
+      <table>
+        <thead>
+          <tr>
+            <th>转换</th>
+            <th>[lng, lat]</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+
+      <div id="status" class="status" role="status"></div>
+    </main>
+
+    <script src="../index.js"></script>
+    <script>
+      (function () {
+        'use strict';
+
+        var lngInput = document.getElementById('lng');
+        var latInput = document.getElementById('lat');
+        var resultsBody = document.getElementById('results');
+        var status = document.getElementById('status');
+
+        function format(point) {
+          return '[' + point[0].toFixed(8) + ', ' + point[1].toFixed(8) + ']';
+        }
+
+        function render() {
+          var rawLng = lngInput.value.trim();
+          var rawLat = latInput.value.trim();
+          var lng = Number(rawLng);
+          var lat = Number(rawLat);
+          resultsBody.textContent = '';
+
+          if (rawLng === '' || rawLat === '' || !Number.isFinite(lng) || !Number.isFinite(lat)) {
+            status.className = 'status error';
+            status.textContent = '请输入有效的数字经度和纬度。';
+            return;
+          }
+
+          var operations = [
+            ['WGS-84 → GCJ-02', coordtransform.wgs84togcj02(lng, lat)],
+            ['GCJ-02 → WGS-84（一步近似）', coordtransform.gcj02towgs84(lng, lat)],
+            ['GCJ-02 → WGS-84（固定点迭代）', coordtransform.gcj02towgs84Exact(lng, lat)],
+            ['GCJ-02 → BD-09', coordtransform.gcj02tobd09(lng, lat)],
+            ['BD-09 → GCJ-02', coordtransform.bd09togcj02(lng, lat)],
+            ['WGS-84 → BD-09', coordtransform.wgs84tobd09(lng, lat)],
+            ['BD-09 → WGS-84（固定点迭代）', coordtransform.bd09towgs84Iterative(lng, lat)]
+          ];
+
+          for (var i = 0; i < operations.length; i += 1) {
+            var row = document.createElement('tr');
+            var name = document.createElement('td');
+            var value = document.createElement('td');
+            name.textContent = operations[i][0];
+            value.textContent = format(operations[i][1]);
+            row.appendChild(name);
+            row.appendChild(value);
+            resultsBody.appendChild(row);
+          }
+
+          var inChina = !coordtransform.out_of_china(lng, lat);
+          status.className = 'status';
+          status.textContent = inChina
+            ? '该点位于粗粒度中国矩形内，GCJ-02 偏移生效。'
+            : '该点位于粗粒度中国矩形外，WGS-84 → GCJ-02 返回原值。';
+        }
+
+        lngInput.addEventListener('input', render);
+        latInput.addEventListener('input', render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

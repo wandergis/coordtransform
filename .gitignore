@@ -73,3 +73,10 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+# Modern tooling
+coverage/
+.nyc_output/
+*.tgz
+.vscode/
+.idea/
