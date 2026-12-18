@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T04:47:10.216Z",
+  "generatedAt": "2026-12-18T06:45:44.513Z",
   "runtime": {
     "node": "v22.22.0",
     "platform": "darwin",
@@ -35,8 +35,8 @@
     },
     "speed": {
       "sampleCount": 500000,
-      "elapsedMs": 4.092290999999932,
-      "operationsPerSecond": 122180949.497484,
+      "elapsedMs": 9.694659000000229,
+      "operationsPerSecond": 51574789.78889182,
       "sink": 513390
     }
   },
@@ -68,8 +68,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 29.255231999999978,
-        "operationsPerSecond": 17090960.00332523,
+        "elapsedMs": 29.57523399999991,
+        "operationsPerSecond": 16906036.990273736,
         "sink": 264640
       }
     },
@@ -101,8 +101,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 31.55899999999974,
-        "operationsPerSecond": 15843341.043759437,
+        "elapsedMs": 30.995456000000104,
+        "operationsPerSecond": 16131396.808616022,
         "sink": 233257
       }
     },
@@ -135,8 +135,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 33.181556999999884,
-        "operationsPerSecond": 15068611.759237269,
+        "elapsedMs": 33.398105000000214,
+        "operationsPerSecond": 14970909.277637063,
         "sink": 214855
       }
     },
@@ -170,8 +170,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.058484000000135,
-        "operationsPerSecond": 14680629.942307414,
+        "elapsedMs": 33.79550399999971,
+        "operationsPerSecond": 14794867.388277574,
         "sink": 203042
       }
     },
@@ -206,8 +206,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.647332000000006,
-        "operationsPerSecond": 14431125.605861943,
+        "elapsedMs": 34.291165999999976,
+        "operationsPerSecond": 14581014.830466842,
         "sink": 196573
       }
     },
@@ -243,8 +243,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 35.38913599999978,
-        "operationsPerSecond": 14128629.75801396,
+        "elapsedMs": 34.559991999999966,
+        "operationsPerSecond": 14467595.941573149,
         "sink": 192853
       }
     }
@@ -301,15 +301,15 @@
     },
     "speed": {
       "sampleCount": 500000,
-      "elapsedMs": 29.879151999999976,
-      "operationsPerSecond": 16734075.987163236,
+      "elapsedMs": 31.794644999999946,
+      "operationsPerSecond": 15725918.625605062,
       "sink": 233257
     }
   },
   "polygonReferenceSpeed": {
     "sampleCount": 50000,
-    "elapsedMs": 765.8967590000002,
-    "operationsPerSecond": 65282.9502311551,
+    "elapsedMs": 753.6486110000005,
+    "operationsPerSecond": 66343.9158119804,
     "sink": 25508
   }
 }

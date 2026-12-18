@@ -6,6 +6,8 @@ This is the English summary of [`point-in-china.md`](point-in-china.md).
 quadtree of bounding boxes. It is independent from the legacy `out_of_china` rectangle
 used by coordinate conversions.
 
+![Adaptive China bbox grid](assets/china-bbox-grid.en.svg)
+
 ## Data source
 
 - DataV GeoAtlas country boundary: `data/source/datav-100000.json`

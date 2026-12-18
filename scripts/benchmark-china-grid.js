@@ -29,6 +29,7 @@ const SOURCE = path.join(ROOT, 'data', 'source', 'datav-100000.json');
 const SEA_FILL = path.join(ROOT, 'data', 'source', 'south-china-sea-fill.geojson');
 const OUTPUT_JSON = path.join(ROOT, 'docs', 'data', 'china-grid-benchmark.json');
 const OUTPUT_SVG = path.join(ROOT, 'docs', 'assets', 'china-bbox-grid.svg');
+const OUTPUT_SVG_EN = path.join(ROOT, 'docs', 'assets', 'china-bbox-grid.en.svg');
 const SAMPLE_COUNT = 200000;
 const SPEED_COUNT = 500000;
 
@@ -144,7 +145,25 @@ function ringPath(rings, mapX, mapY) {
   return parts.join('');
 }
 
-function renderSvg(grid, geometry, leaves) {
+function renderSvg(grid, geometry, leaves, language = 'zh') {
+  const zh = language !== 'en';
+  const labels = zh
+    ? {
+        title: `中国范围自适应 bbox 网格（depth=${grid.maxDepth}）`,
+        subtitle: `内部大格 + 边界细分；${grid.leafCount} 个叶子 bbox，其中边界格 ${grid.boundaryLeafCount} 个`,
+        interior: `内部格（depth < ${grid.maxDepth}）`,
+        boundary: `边界格（depth = ${grid.maxDepth}）`,
+        footer: `数据：DataV GeoAtlas 100000.json + 九段线范围填充（GCJ-02）；网格深度 ${grid.maxDepth}；最大单元约 ${grid.cellSizeDegrees[0].toFixed(3)}° × ${grid.cellSizeDegrees[1].toFixed(3)}°。`,
+        aria: '中国范围自适应 bbox 网格'
+      }
+    : {
+        title: `Adaptive China bbox grid (depth=${grid.maxDepth})`,
+        subtitle: `Large interior cells + boundary subdivision; ${grid.leafCount} leaf boxes, including ${grid.boundaryLeafCount} boundary cells`,
+        interior: `Interior cells (depth < ${grid.maxDepth})`,
+        boundary: `Boundary cells (depth = ${grid.maxDepth})`,
+        footer: `Data: DataV GeoAtlas 100000.json + nine-dash line fill (GCJ-02); depth ${grid.maxDepth}; max cell ~${grid.cellSizeDegrees[0].toFixed(3)}° × ${grid.cellSizeDegrees[1].toFixed(3)}°.`,
+        aria: 'Adaptive China bbox grid'
+      };
   const width = 780;
   const height = 690;
   const left = 60;
@@ -160,8 +179,8 @@ function renderSvg(grid, geometry, leaves) {
   const body = [];
   body.push(
     `<rect x="0" y="0" width="${width}" height="${height}" fill="#ffffff"/>`,
-    `<text x="${left}" y="30" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="19" font-weight="600" fill="#1f2937">中国范围自适应 bbox 网格（depth=${grid.maxDepth}）</text>`,
-    `<text x="${left}" y="49" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280">内部大格 + 边界细分；${grid.leafCount} 个叶子 bbox，其中边界格 ${grid.boundaryLeafCount} 个</text>`,
+    `<text x="${left}" y="30" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="19" font-weight="600" fill="#1f2937">${labels.title}</text>`,
+    `<text x="${left}" y="49" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280">${labels.subtitle}</text>`,
     `<path d="${outline}" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8" fill-rule="evenodd"/>`
   );
 
@@ -203,15 +222,15 @@ function renderSvg(grid, geometry, leaves) {
   const legendY = top + plotHeight + 36;
   body.push(
     `<rect x="${left}" y="${legendY - 10}" width="16" height="10" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="0.7"/>`,
-    `<text x="${left + 22}" y="${legendY}" font-family="sans-serif" font-size="11" fill="#374151">内部格（depth &lt; ${grid.maxDepth}）</text>`,
+    `<text x="${left + 22}" y="${legendY}" font-family="sans-serif" font-size="11" fill="#374151">${labels.interior.replace('<', '&lt;')}</text>`,
     `<rect x="${left + 190}" y="${legendY - 10}" width="16" height="10" fill="rgba(234,88,12,0.10)" stroke="#ea580c" stroke-width="0.55"/>`,
-    `<text x="${left + 212}" y="${legendY}" font-family="sans-serif" font-size="11" fill="#374151">边界格（depth = ${grid.maxDepth}）</text>`
+    `<text x="${left + 212}" y="${legendY}" font-family="sans-serif" font-size="11" fill="#374151">${labels.boundary}</text>`
   );
   body.push(
-    `<text x="${left}" y="${height - 18}" font-family="'Noto Sans SC','PingFang SC',sans-serif" font-size="11" fill="#6b7280">数据：DataV GeoAtlas 100000.json + 九段线范围填充（GCJ-02）；网格深度 ${grid.maxDepth}；最大单元约 ${grid.cellSizeDegrees[0].toFixed(3)}° × ${grid.cellSizeDegrees[1].toFixed(3)}°。</text>`
+    `<text x="${left}" y="${height - 18}" font-family="'Noto Sans SC','PingFang SC',sans-serif" font-size="11" fill="#6b7280">${labels.footer}</text>`
   );
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="中国范围自适应 bbox 网格"><title>中国范围自适应 bbox 网格</title>${body.join('\n')}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${labels.aria}"><title>${labels.aria}</title>${body.join('\n')}</svg>\n`;
 }
 
 function main() {
@@ -345,7 +364,8 @@ function main() {
     nineDashFill: builtInfo.nineDashFill
   });
   const leaves = collectLeaves(builtGrid);
-  fs.writeFileSync(OUTPUT_SVG, renderSvg(builtGrid, geometry, leaves));
+  fs.writeFileSync(OUTPUT_SVG, renderSvg(builtGrid, geometry, leaves, 'zh'));
+  fs.writeFileSync(OUTPUT_SVG_EN, renderSvg(builtGrid, geometry, leaves, 'en'));
 
   console.log(
     `current bbox: precision=${(currentClassification.precision * 100).toFixed(1)}% ` +
@@ -366,6 +386,7 @@ function main() {
   );
   console.log(`wrote ${path.relative(process.cwd(), OUTPUT_JSON)}`);
   console.log(`wrote ${path.relative(process.cwd(), OUTPUT_SVG)}`);
+  console.log(`wrote ${path.relative(process.cwd(), OUTPUT_SVG_EN)}`);
 }
 
 if (require.main === module) main();
