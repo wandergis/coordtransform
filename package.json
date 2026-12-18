@@ -1,7 +1,7 @@
 {
   "name": "coordtransform",
   "version": "2.2.0",
-  "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09 (China map coordinates).",
+  "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09, with TypeScript support and an adaptive China-range grid.",
   "main": "index.js",
   "module": "index.mjs",
   "types": "index.d.ts",
@@ -65,7 +65,12 @@
     "bd09",
     "china",
     "geojson",
-    "transform"
+    "transform",
+    "typescript",
+    "coordinate-conversion",
+    "maplibre",
+    "china-map",
+    "geospatial"
   ],
   "author": "Wandergis",
   "license": "MIT",
