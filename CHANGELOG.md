@@ -9,12 +9,6 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [3.0.0] - 2026-12-18
 
-### Breaking
-
-- Inverse helpers are named `gcj02towgs84Approx` (one-step approximation) and
-  `gcj02towgs84Iterative` (fixed-point iterative inverse). The 2.x names
-  `gcj02towgs84` and `gcj02towgs84Exact` were renamed to them.
-
 ### Added
 
 - Public adaptive China-grid predicate `isInChina` / `contains` and `getGridInfo` on the
@@ -47,7 +41,7 @@ names, arguments, return shape and numeric outputs.
 
 ### Added
 
-- `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)`: fixed-point numerical inverse
+- `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)`: fixed-point numerical inverse
   of `wgs84togcj02` (default `tolerance = 1e-9°`). This avoids the 0.8–4.8 m residual of
   the historical one-step inverse.
 - `wgs84tobd09` and `bd09towgs84` convenience helpers.
@@ -92,4 +86,4 @@ names, arguments, return shape and numeric outputs.
 
 Historical release. The repository does not record an exact release date for this version.
 It provided the four UMD functions `bd09togcj02`, `gcj02tobd09`, `wgs84togcj02` and
-`gcj02towgs84Approx` with zero runtime dependencies.
+`gcj02towgs84` with zero runtime dependencies.

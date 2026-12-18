@@ -33,7 +33,7 @@ test('exact inverse is consistent with the forward transform', () => {
   let maxError = 0;
   for (const point of samples) {
     const gcj = coordtransform.wgs84togcj02(...point);
-    const wgs = coordtransform.gcj02towgs84Iterative(...gcj);
+    const wgs = coordtransform.gcj02towgs84Exact(...gcj);
     const forward = coordtransform.wgs84togcj02(...wgs);
     maxError = Math.max(maxError, distanceMeters(forward, gcj));
   }
@@ -45,7 +45,7 @@ test('one-step inverse residual is bounded and documented', () => {
   let totalError = 0;
   for (const point of samples) {
     const gcj = coordtransform.wgs84togcj02(...point);
-    const wgs = coordtransform.gcj02towgs84Approx(...gcj);
+    const wgs = coordtransform.gcj02towgs84(...gcj);
     const forward = coordtransform.wgs84togcj02(...wgs);
     const error = distanceMeters(forward, gcj);
     maxError = Math.max(maxError, error);

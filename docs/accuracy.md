@@ -41,7 +41,7 @@ GCJ-02 和 BD-09 没有公开的官方算法规范，本库实现的是社区广
 
 ### 3.1 默认一步近似
 
-`gcj02towgs84Approx` 保持 2.1.x 的一步近似公式：
+`gcj02towgs84` 保持 2.1.x 的一步近似公式：
 
 ```text
 wgs ≈ 2 · gcj - forward(wgs = gcj)
@@ -62,7 +62,7 @@ wgs ≈ 2 · gcj - forward(wgs = gcj)
 
 ### 3.2 固定点迭代精确逆
 
-`gcj02towgs84Iterative(lng, lat, maxIterations = 10, tolerance = 1e-9)` 迭代修正：
+`gcj02towgs84Exact(lng, lat, maxIterations = 10, tolerance = 1e-9)` 迭代修正：
 
 ```text
 wgs_{k+1} = wgs_k - (forward(wgs_k) - gcj)
@@ -78,15 +78,15 @@ wgs_{k+1} = wgs_k - (forward(wgs_k) - gcj)
 
 ![逆变换残差](assets/inverse-cdf.svg)
 
-建议：需要亚米级一致性时使用 `gcj02towgs84Iterative`；需要与旧公式相同的数值结果时使用
-`gcj02towgs84Approx`。
+建议：需要亚米级一致性时使用 `gcj02towgs84Exact`；需要与旧公式相同的数值结果时使用
+`gcj02towgs84`。
 
 ### 3.3 收敛与边界
 
 - 固定点迭代在矩形内部通常 2–4 次收敛；
 - 若迭代点跨出旧矩形，内部会提前停止；
 - **边界单向不一致**：东/北边界附近，矩形内的 WGS-84 点经过正变换后可能落到矩形外。
-  此时 `gcj02towgs84Approx` 和 `gcj02towgs84Iterative` 会按“矩形外原样返回”处理，可能无法还原
+  此时 `gcj02towgs84` 和 `gcj02towgs84Exact` 会按“矩形外原样返回”处理，可能无法还原
   原 WGS-84 点。这是矩形开关的固有限制；需要跨境或贴边精度时可使用行政边界判断。
 - 自适应网格边界本身是粗粒度外包（约 1.9° 格子），边界附近会有少量假阳性；
   详见 `point-in-china.md` 第 4 节。
@@ -126,8 +126,8 @@ GCJ-02 偏移公式、BD-09 转换公式、旧矩形边界和转换路径的行�
 
 当前 API 中：
 
-- `gcj02towgs84Approx` 对应一步近似，`gcj02towgs84Iterative` 对应固定点迭代；
-- `gcj02towgs84Iterative`、`bd09towgs84Iterative`、`isInChina` 等新接口已公开；
+- 逆变换保持原有名称 `gcj02towgs84`（一步近似）和 `gcj02towgs84Exact`（固定点迭代）；
+- 新增 `bd09towgs84Iterative`、`isInChina` 等接口；
 - 非法转换输入统一返回 `[NaN, NaN]`，`isInChina` 对非法输入返回 `false`；
 - 函数名/参数顺序/返回数组结构、UMD 全局 `coordtransform` 与 CommonJS 入口保持兼容；
 - `constants.CHINA_BOUNDS` 仍为旧矩形；

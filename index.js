@@ -289,12 +289,12 @@
    * Convert GCJ-02 to WGS-84 using the historical one-step approximation.
    * `wgs = 2 * gcj - forward(wgs = gcj)`. It is fast but leaves a residual
    * (measured mean ≈ 0.92 m, P95 ≈ 2.34 m, max ≈ 4.25 m over the China grid).
-   * Use `gcj02towgs84Iterative` when sub-metre consistency matters.
+   * Use `gcj02towgs84Exact` when sub-metre consistency matters.
    * @param {number|string} lng GCJ-02 longitude, decimal degrees.
    * @param {number|string} lat GCJ-02 latitude, decimal degrees.
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
    */
-  function gcj02towgs84Approx(lng, lat) {
+  function gcj02towgs84(lng, lat) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
     if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
@@ -326,7 +326,7 @@
    *   this many degrees (1e-9° ≈ 0.1 mm).
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
    */
-  function gcj02towgs84Iterative(lng, lat, maxIterations, tolerance) {
+  function gcj02towgs84Exact(lng, lat, maxIterations, tolerance) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
     if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
@@ -375,14 +375,14 @@
 
   /**
    * Convert BD-09 to WGS-84 through GCJ-02, using the historical one-step
-   * inverse. For a tighter inverse use `bd09togcj02` + `gcj02towgs84Iterative`.
+   * inverse. For a tighter inverse use `bd09togcj02` + `gcj02towgs84Exact`.
    * @param {number|string} lng BD-09 longitude, decimal degrees.
    * @param {number|string} lat BD-09 latitude, decimal degrees.
    * @returns {[number, number]} `[lng, lat]` in WGS-84, decimal degrees.
    */
   function bd09towgs84(lng, lat) {
     var gcj = bd09togcj02(lng, lat);
-    return gcj02towgs84Approx(gcj[0], gcj[1]);
+    return gcj02towgs84(gcj[0], gcj[1]);
   }
 
   /**
@@ -395,7 +395,7 @@
    */
   function bd09towgs84Iterative(lng, lat, maxIterations, tolerance) {
     var gcj = bd09togcj02(lng, lat);
-    return gcj02towgs84Iterative(gcj[0], gcj[1], maxIterations, tolerance);
+    return gcj02towgs84Exact(gcj[0], gcj[1], maxIterations, tolerance);
   }
 
   // ---------------------------------------------------------------------------
@@ -406,8 +406,8 @@
     bd09togcj02: bd09togcj02,
     gcj02tobd09: gcj02tobd09,
     wgs84togcj02: wgs84togcj02,
-    gcj02towgs84Approx: gcj02towgs84Approx,
-    gcj02towgs84Iterative: gcj02towgs84Iterative,
+    gcj02towgs84: gcj02towgs84,
+    gcj02towgs84Exact: gcj02towgs84Exact,
     wgs84tobd09: wgs84tobd09,
     bd09towgs84: bd09towgs84,
     bd09towgs84Iterative: bd09towgs84Iterative,

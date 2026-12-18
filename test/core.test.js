@@ -23,7 +23,7 @@ test('documented Beijing example values are stable', () => {
   closeTo(coordtransform.bd09togcj02(...BEIJING), [116.39762729119315, 39.90865673957631]);
   closeTo(coordtransform.gcj02tobd09(...BEIJING), [116.41036949371029, 39.92133699351022]);
   closeTo(coordtransform.wgs84togcj02(...BEIJING), [116.41024449916938, 39.91640428150164]);
-  closeTo(coordtransform.gcj02towgs84Approx(...BEIJING), [116.39775550083061, 39.91359571849836]);
+  closeTo(coordtransform.gcj02towgs84(...BEIJING), [116.39775550083061, 39.91359571849836]);
 });
 
 test('coordinates use [longitude, latitude] order and decimal degrees', () => {
@@ -45,7 +45,7 @@ test('string inputs remain supported', () => {
 
 test('points outside the coarse China box pass through unchanged', () => {
   assert.deepEqual(coordtransform.wgs84togcj02(0, 0), [0, 0]);
-  assert.deepEqual(coordtransform.gcj02towgs84Approx(0, 0), [0, 0]);
+  assert.deepEqual(coordtransform.gcj02towgs84(0, 0), [0, 0]);
   assert.deepEqual(coordtransform.wgs84togcj02(-74, 40.7), [-74, 40.7]);
   assert.equal(coordtransform.out_of_china(0, 0), true);
   assert.equal(coordtransform.out_of_china(...BEIJING), false);
@@ -86,7 +86,7 @@ test('exact inverse recovers WGS-84 to sub-millimetre level', () => {
     [129.0, 52.94]
   ]) {
     const gcj = coordtransform.wgs84togcj02(...point);
-    const wgs = coordtransform.gcj02towgs84Iterative(...gcj);
+    const wgs = coordtransform.gcj02towgs84Exact(...gcj);
     const forward = coordtransform.wgs84togcj02(...wgs);
     closeTo(forward, gcj, 1e-9, `exact inverse at ${point}`);
   }
@@ -94,8 +94,8 @@ test('exact inverse recovers WGS-84 to sub-millimetre level', () => {
 
 test('one-step inverse remains the compatible default', () => {
   const gcj = coordtransform.wgs84togcj02(...BEIJING);
-  const oneStep = coordtransform.gcj02towgs84Approx(...gcj);
-  const exact = coordtransform.gcj02towgs84Iterative(...gcj);
+  const oneStep = coordtransform.gcj02towgs84(...gcj);
+  const exact = coordtransform.gcj02towgs84Exact(...gcj);
   assert.ok(Math.abs(oneStep[0] - exact[0]) > 0);
   assert.ok(Math.abs(oneStep[0] - exact[0]) < 1e-5);
   assert.ok(Math.abs(oneStep[1] - exact[1]) < 1e-5);
@@ -107,11 +107,11 @@ test('direct conversions agree with the two-step chain', () => {
   closeTo(wgsToBd, chained, 0, 'WGS-84 -> BD-09');
 
   const bdToWgs = coordtransform.bd09towgs84(...wgsToBd);
-  const chainedBack = coordtransform.gcj02towgs84Approx(...coordtransform.bd09togcj02(...wgsToBd));
+  const chainedBack = coordtransform.gcj02towgs84(...coordtransform.bd09togcj02(...wgsToBd));
   closeTo(bdToWgs, chainedBack, 0, 'BD-09 -> WGS-84');
 
   const bdToWgsIterative = coordtransform.bd09towgs84Iterative(...wgsToBd);
-  const chainedIterative = coordtransform.gcj02towgs84Iterative(
+  const chainedIterative = coordtransform.gcj02towgs84Exact(
     ...coordtransform.bd09togcj02(...wgsToBd)
   );
   closeTo(bdToWgsIterative, chainedIterative, 0, 'BD-09 -> WGS-84 iterative');
@@ -141,7 +141,7 @@ test('legacy rectangle keeps open-interval boundaries', () => {
 
 test('iterative inverse supports custom options and stays bounded', () => {
   const gcj = coordtransform.wgs84togcj02(...BEIJING);
-  const result = coordtransform.gcj02towgs84Iterative(gcj[0], gcj[1], 12, 1e-10);
+  const result = coordtransform.gcj02towgs84Exact(gcj[0], gcj[1], 12, 1e-10);
   const forward = coordtransform.wgs84togcj02(...result);
   closeTo(forward, gcj, 1e-8, 'custom iterative inverse');
 });

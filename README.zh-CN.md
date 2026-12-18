@@ -34,17 +34,17 @@ npm install coordtransform
 const coordtransform = require('coordtransform');
 
 const wgsToGcj = coordtransform.wgs84togcj02(116.404, 39.915);
-const gcjToWgs = coordtransform.gcj02towgs84Approx(116.404, 39.915);
+const gcjToWgs = coordtransform.gcj02towgs84(116.404, 39.915);
 const bd = coordtransform.gcj02tobd09(116.404, 39.915);
 ```
 
 **ESM**
 
 ```js
-import coordtransform, { wgs84togcj02, gcj02towgs84Iterative } from 'coordtransform';
+import coordtransform, { wgs84togcj02, gcj02towgs84Exact } from 'coordtransform';
 
 const gcj = wgs84togcj02(116.404, 39.915);
-const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
+const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
 ```
 
 **浏览器**
@@ -53,7 +53,7 @@ const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
 <script src="index.js"></script>
 <script>
   const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
-  const wgs = coordtransform.gcj02towgs84Iterative(gcj[0], gcj[1]);
+  const wgs = coordtransform.gcj02towgs84Exact(gcj[0], gcj[1]);
 </script>
 ```
 
@@ -68,40 +68,31 @@ const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
 coordtransform.bd09togcj02(116.404, 39.915); // [116.39762729119315, 39.90865673957631]
 coordtransform.gcj02tobd09(116.404, 39.915); // [116.41036949371029, 39.92133699351022]
 coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.91640428150164]
-coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
+coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
 ## 支持的转换
 
-| 源坐标 / 目标坐标 | WGS-84                                        | GCJ-02         | BD-09         |
-| ----------------- | --------------------------------------------- | -------------- | ------------- |
-| **WGS-84**        | —                                             | `wgs84togcj02` | `wgs84tobd09` |
-| **GCJ-02**        | `gcj02towgs84Approx`, `gcj02towgs84Iterative` | —              | `gcj02tobd09` |
-| **BD-09**         | `bd09towgs84`                                 | `bd09togcj02`  | —             |
+| 源坐标 / 目标坐标 | WGS-84                              | GCJ-02         | BD-09         |
+| ----------------- | ----------------------------------- | -------------- | ------------- |
+| **WGS-84**        | —                                   | `wgs84togcj02` | `wgs84tobd09` |
+| **GCJ-02**        | `gcj02towgs84`, `gcj02towgs84Exact` | —              | `gcj02tobd09` |
+| **BD-09**         | `bd09towgs84`                       | `bd09togcj02`  | —             |
 
-| 函数                                                          | 用途                                                               |
-| ------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `wgs84togcj02(lng, lat)`                                      | WGS-84 → GCJ-02；旧矩形外返回原值                                  |
-| `gcj02tobd09(lng, lat)`                                       | GCJ-02 → BD-09                                                     |
-| `bd09togcj02(bdLng, bdLat)`                                   | BD-09 → GCJ-02                                                     |
-| `gcj02towgs84Approx(lng, lat)`                                | GCJ-02 → WGS-84；快速一步近似                                      |
-| `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | GCJ-02 → WGS-84；固定点迭代数值逆                                  |
-| `wgs84tobd09(lng, lat)`                                       | WGS-84 → BD-09，经 GCJ-02 中转                                     |
-| `bd09towgs84(lng, lat)`                                       | BD-09 → WGS-84，经 GCJ-02 中转，使用一步近似逆                     |
-| `bd09towgs84Iterative(lng, lat, maxIterations?, tolerance?)`  | BD-09 → WGS-84，经 GCJ-02 中转，使用迭代逆                         |
-| `out_of_china(lng, lat)`                                      | 坐标转换使用的旧中国矩形判断                                       |
-| `isInChina(lng, lat)` / `contains(lng, lat)`                  | 判断是否在自适应中国网格之内                                       |
-| `getGridInfo()`                                               | 网格 bbox、深度、叶子数、九段线填充元数据和校验和                  |
-| `constants`                                                   | 只读的 `PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS` |
-
-### 从 2.x 升级
-
-| 2.x 逆变换名称      | 3.0.0 名称              |
-| ------------------- | ----------------------- |
-| `gcj02towgs84`      | `gcj02towgs84Approx`    |
-| `gcj02towgs84Exact` | `gcj02towgs84Iterative` |
-
-`out_of_china` 保留原有矩形行为；需要自适应网格判定时使用 `isInChina`。
+| 函数                                                         | 用途                                                               |
+| ------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `wgs84togcj02(lng, lat)`                                     | WGS-84 → GCJ-02；旧矩形外返回原值                                  |
+| `gcj02tobd09(lng, lat)`                                      | GCJ-02 → BD-09                                                     |
+| `bd09togcj02(bdLng, bdLat)`                                  | BD-09 → GCJ-02                                                     |
+| `gcj02towgs84(lng, lat)`                                     | GCJ-02 → WGS-84；快速一步近似                                      |
+| `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)`    | GCJ-02 → WGS-84；固定点迭代数值逆                                  |
+| `wgs84tobd09(lng, lat)`                                      | WGS-84 → BD-09，经 GCJ-02 中转                                     |
+| `bd09towgs84(lng, lat)`                                      | BD-09 → WGS-84，经 GCJ-02 中转，使用一步近似逆                     |
+| `bd09towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | BD-09 → WGS-84，经 GCJ-02 中转，使用迭代逆                         |
+| `out_of_china(lng, lat)`                                     | 坐标转换使用的旧中国矩形判断                                       |
+| `isInChina(lng, lat)` / `contains(lng, lat)`                 | 判断是否在自适应中国网格之内                                       |
+| `getGridInfo()`                                              | 网格 bbox、深度、叶子数、九段线填充元数据和校验和                  |
+| `constants`                                                  | 只读的 `PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS` |
 
 ## 中国范围点判定
 
@@ -155,14 +146,14 @@ GCJ-02 和 BD-09 没有公开的官方算法规范。本库实现的是社区广
 
 ### 逆变换与往返误差
 
-| 操作                             |         平均 |          P95 |         最大 | 说明                                                     |
-| -------------------------------- | -----------: | -----------: | -----------: | -------------------------------------------------------- |
-| `gcj02towgs84Approx`（一步近似） |      0.823 m |      2.200 m |      4.778 m | 将逆变换结果再次正变换后，与输入 GCJ-02 点的距离         |
-| `gcj02towgs84Iterative`          | 2.3 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点数值逆；默认 `maxIterations=10`、`tolerance=1e-9°` |
-| `gcj02tobd09` → `bd09togcj02`    |      0.058 m |            — |      0.222 m | BD-09 往返误差                                           |
+| 操作                          |         平均 |          P95 |         最大 | 说明                                                     |
+| ----------------------------- | -----------: | -----------: | -----------: | -------------------------------------------------------- |
+| `gcj02towgs84`（一步近似）    |      0.823 m |      2.200 m |      4.778 m | 将逆变换结果再次正变换后，与输入 GCJ-02 点的距离         |
+| `gcj02towgs84Exact`           | 2.3 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点数值逆；默认 `maxIterations=10`、`tolerance=1e-9°` |
+| `gcj02tobd09` → `bd09togcj02` |      0.058 m |            — |      0.222 m | BD-09 往返误差                                           |
 
 一步近似残差在高纬度地区更大，因为经度方向每度对应的地面距离随 `cos(纬度)` 减小。
-需要亚米级一致性时使用 `gcj02towgs84Iterative`；默认值仍是快速的一步近似公式。
+需要亚米级一致性时使用 `gcj02towgs84Exact`；默认值仍是快速的一步近似公式。
 
 ### 中国范围网格
 
