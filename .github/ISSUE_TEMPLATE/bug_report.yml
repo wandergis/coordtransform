@@ -25,7 +25,7 @@ body:
     id: version
     attributes:
       label: coordtransform version
-      placeholder: '2.2.0'
+      placeholder: '3.0.0'
     validations:
       required: true
   - type: input

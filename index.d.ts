@@ -6,10 +6,40 @@
 export type Coordinate = [number, number];
 
 export interface ChinaBounds {
-  readonly minLng: 73.66;
-  readonly maxLng: 135.05;
-  readonly minLat: 3.86;
-  readonly maxLat: 53.55;
+  readonly minLng: number;
+  readonly maxLng: number;
+  readonly minLat: number;
+  readonly maxLat: number;
+}
+
+export interface NineDashFillInfo {
+  readonly included: boolean;
+  readonly source: string;
+  readonly url: string;
+  readonly sha256: string;
+  readonly note: string;
+}
+
+export interface ChinaGridInfo {
+  readonly version: number;
+  readonly type: 'china-bbox-grid';
+  readonly coordinateSystem: 'GCJ-02';
+  readonly bbox: [number, number, number, number];
+  readonly maxDepth: number;
+  readonly decimals: number;
+  readonly cellSizeDegrees: [number, number];
+  readonly internalNodeCount: number;
+  readonly leafCount: number;
+  readonly insideLeafCount: number;
+  readonly boundaryLeafCount: number;
+  readonly leafDepthCounts: Record<string, number>;
+  readonly nineDashFill: NineDashFillInfo | null;
+  readonly source: {
+    readonly name: string;
+    readonly url: string;
+    readonly adcode: number;
+    readonly sha256: string;
+  };
 }
 
 export interface Constants {
@@ -54,8 +84,20 @@ export function wgs84tobd09(lng: number | string, lat: number | string): Coordin
 /** Convert BD-09 to WGS-84 through GCJ-02, using the one-step inverse. */
 export function bd09towgs84(lng: number | string, lat: number | string): Coordinate;
 
-/** True when the point lies outside the coarse China bounding box. */
+/** True when the point lies outside the adaptive China grid. */
 export function out_of_china(lng: number | string, lat: number | string): boolean;
+
+/** True when the point is covered by the adaptive China grid (DataV boundary + nine-dash fill). */
+export function isInChina(lng: number | string, lat: number | string): boolean;
+
+/** Alias of isInChina. */
+export function contains(lng: number | string, lat: number | string): boolean;
+
+/** Inverse of isInChina. */
+export function isOutOfChina(lng: number | string, lat: number | string): boolean;
+
+/** Adaptive China grid metadata. */
+export function getGridInfo(): ChinaGridInfo;
 
 export const constants: Constants;
 
@@ -68,6 +110,10 @@ declare const coordtransform: {
   wgs84tobd09: typeof wgs84tobd09;
   bd09towgs84: typeof bd09towgs84;
   out_of_china: typeof out_of_china;
+  isInChina: typeof isInChina;
+  contains: typeof contains;
+  isOutOfChina: typeof isOutOfChina;
+  getGridInfo: typeof getGridInfo;
   constants: Constants;
 };
 

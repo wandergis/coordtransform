@@ -873,5 +873,5 @@ write('offset-field.svg', offsetField());
 write('grid-error.svg', gridError());
 write('grid-resources.svg', gridResources());
 write('inverse-cdf.svg', inverseCdf());
-write('boundary-jump.svg', boundaryJump());
+if (validation.boundaryDiscontinuity.length > 0) write('boundary-jump.svg', boundaryJump());
 write('coordinate-systems.svg', coordinateSystems());

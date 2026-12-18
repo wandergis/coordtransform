@@ -51,20 +51,24 @@ test('points outside the coarse China box pass through unchanged', () => {
   assert.equal(coordtransform.out_of_china(...BEIJING), false);
 });
 
-test('China box edges are open intervals', () => {
-  const { minLng, maxLng, minLat, maxLat } = coordtransform.constants.CHINA_BOUNDS;
-  assert.equal(coordtransform.out_of_china(minLng, 30), true);
-  assert.equal(coordtransform.out_of_china(maxLng, 30), true);
-  assert.equal(coordtransform.out_of_china(100, minLat), true);
-  assert.equal(coordtransform.out_of_china(100, maxLat), true);
-  assert.deepEqual(coordtransform.wgs84togcj02(100, maxLat), [100, maxLat]);
-});
-
-test('forward shift near the east/north edge can fall outside the box', () => {
-  const nearEast = [coordtransform.constants.CHINA_BOUNDS.maxLng - 1e-5, 40];
-  const gcj = coordtransform.wgs84togcj02(...nearEast);
-  assert.equal(coordtransform.out_of_china(...gcj), true);
-  assert.deepEqual(coordtransform.gcj02towgs84Exact(...gcj), gcj);
+test('grid-based China predicate replaces the legacy rectangle', () => {
+  const info = coordtransform.getGridInfo();
+  assert.deepEqual(info.bbox, [73.5023, 3.3971, 135.0957, 53.5633]);
+  assert.equal(info.leafCount, 299);
+  assert.equal(info.nineDashFill.included, true);
+  assert.equal(coordtransform.isInChina(...BEIJING), true);
+  assert.equal(coordtransform.isInChina(115, 10), true);
+  assert.equal(coordtransform.isInChina(139.6917, 35.6895), false);
+  assert.equal(coordtransform.out_of_china(...BEIJING), false);
+  assert.equal(coordtransform.out_of_china(0, 0), true);
+  assert.equal(coordtransform.isOutOfChina(0, 0), true);
+  assert.equal(coordtransform.contains(115, 10), true);
+  assert.deepEqual(coordtransform.constants.CHINA_BOUNDS, {
+    minLng: 73.5023,
+    maxLng: 135.0957,
+    minLat: 3.3971,
+    maxLat: 53.5633
+  });
 });
 
 test('BD-09 and GCJ-02 round-trip within 2e-6 degrees', () => {

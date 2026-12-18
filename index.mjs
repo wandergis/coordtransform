@@ -12,6 +12,10 @@ export const gcj02towgs84Exact = coordtransform.gcj02towgs84Exact;
 export const wgs84tobd09 = coordtransform.wgs84tobd09;
 export const bd09towgs84 = coordtransform.bd09towgs84;
 export const out_of_china = coordtransform.out_of_china;
+export const isInChina = coordtransform.isInChina;
+export const contains = coordtransform.contains;
+export const isOutOfChina = coordtransform.isOutOfChina;
+export const getGridInfo = coordtransform.getGridInfo;
 export const constants = coordtransform.constants;
 
 export default coordtransform;

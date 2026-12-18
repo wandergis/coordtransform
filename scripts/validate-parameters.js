@@ -126,10 +126,12 @@ for (let i = 0; i < 100000; i += 1) {
   ]);
 }
 
+const insideSamples = samples.filter((point) => !coordtransform.out_of_china(point[0], point[1]));
+
 let offsetMin = Infinity;
 let offsetMax = 0;
 let offsetSum = 0;
-for (const point of samples) {
+for (const point of insideSamples) {
   const gcj = coordtransform.wgs84togcj02(...point);
   const shift = distanceMeters(point, gcj);
   offsetMin = Math.min(offsetMin, shift);
@@ -137,49 +139,21 @@ for (const point of samples) {
   offsetSum += shift;
 }
 validation.offsetField = {
-  sampleCount: samples.length,
+  sampleCount: insideSamples.length,
+  totalBboxSamples: samples.length,
   minMeters: offsetMin,
   maxMeters: offsetMax,
-  meanMeters: offsetSum / samples.length,
-  note: 'Samples are uniformly distributed over the coarse China rectangle, not over land or population.'
+  meanMeters: offsetSum / insideSamples.length,
+  note: 'Samples are uniformly distributed over the grid root bbox and filtered to points inside the adaptive grid.'
 };
 
-const edges = [
-  { name: 'west', point: [CHINA_BOUNDS.minLng, 40] },
-  { name: 'east', point: [CHINA_BOUNDS.maxLng, 40] },
-  { name: 'south', point: [100, CHINA_BOUNDS.minLat] },
-  { name: 'north', point: [110, CHINA_BOUNDS.maxLat] }
-];
-for (const edge of edges) {
-  const inside = [edge.point[0], edge.point[1]];
-  const outside = [edge.point[0], edge.point[1]];
-  if (edge.name === 'west') {
-    inside[0] = edge.point[0] + 1e-9;
-    outside[0] = edge.point[0] - 1e-9;
-  } else if (edge.name === 'east') {
-    inside[0] = edge.point[0] - 1e-9;
-    outside[0] = edge.point[0] + 1e-9;
-  } else if (edge.name === 'south') {
-    inside[1] = edge.point[1] + 1e-9;
-    outside[1] = edge.point[1] - 1e-9;
-  } else {
-    inside[1] = edge.point[1] - 1e-9;
-    outside[1] = edge.point[1] + 1e-9;
-  }
-  const insideGcj = coordtransform.wgs84togcj02(...inside);
-  const outsideGcj = coordtransform.wgs84togcj02(...outside);
-  validation.boundaryDiscontinuity.push({
-    edge: edge.name,
-    insidePoint: inside,
-    outsidePoint: outside,
-    insideOffsetMeters: distanceMeters(inside, insideGcj),
-    jumpMeters: distanceMeters(insideGcj, outsideGcj)
-  });
-}
+// The legacy rectangle is no longer used by out_of_china; the grid boundary is
+// evaluated in docs/data/china-grid-benchmark.json instead.
+validation.boundaryDiscontinuity = [];
 
 const oneStepErrors = [];
 const exactErrors = [];
-for (const point of samples) {
+for (const point of insideSamples) {
   const gcj = coordtransform.wgs84togcj02(...point);
   const oneStep = coordtransform.gcj02towgs84(...gcj);
   const exact = coordtransform.gcj02towgs84Exact(...gcj);
@@ -207,7 +181,7 @@ function summarize(errors) {
 }
 
 validation.inverse = {
-  sampleCount: samples.length,
+  sampleCount: insideSamples.length,
   oneStep: summarize(oneStepErrors),
   exact: summarize(exactErrors),
   note: 'Residual is measured by forwarding the inverse result again and comparing with the input GCJ-02 point.'
@@ -240,7 +214,7 @@ console.log(
   `ee - (2f - f^2): ${validation.constants.KRASOVSKY_EE.absoluteDifference} (relative ${validation.constants.KRASOVSKY_EE.relativeDifference})`
 );
 console.log(
-  `GCJ-02 offset: min ${offsetMin.toFixed(2)} m, mean ${(offsetSum / samples.length).toFixed(2)} m, max ${offsetMax.toFixed(2)} m`
+  `GCJ-02 offset (inside grid): min ${offsetMin.toFixed(2)} m, mean ${(offsetSum / insideSamples.length).toFixed(2)} m, max ${offsetMax.toFixed(2)} m`
 );
 console.log(
   `one-step inverse: mean ${validation.inverse.oneStep.meanMeters.toFixed(3)} m, p95 ${validation.inverse.oneStep.p95Meters.toFixed(3)} m, max ${validation.inverse.oneStep.maxMeters.toFixed(3)} m`
@@ -248,7 +222,5 @@ console.log(
 console.log(
   `exact inverse: mean ${validation.inverse.exact.meanMeters.toFixed(6)} m, max ${validation.inverse.exact.maxMeters.toFixed(6)} m`
 );
-for (const edge of validation.boundaryDiscontinuity) {
-  console.log(`boundary ${edge.edge}: jump ${edge.jumpMeters.toFixed(2)} m`);
-}
+
 console.log(`wrote ${path.relative(process.cwd(), outputPath)}`);

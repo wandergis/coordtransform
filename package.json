@@ -1,6 +1,6 @@
 {
   "name": "coordtransform",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09 (China map coordinates).",
   "main": "index.js",
   "module": "index.mjs",
