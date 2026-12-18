@@ -13,6 +13,7 @@
 - 切换 source CRS 时实时叠加显示，用于与底图对比确认原始坐标系；
 - 选择 target CRS 查看坐标预览，并导出为 GeoJSON / CSV / JSON；
 - 显示 `coordtransform` 的中国范围网格判定结果；
+- 顶部提供 GitHub 仓库入口（新标签页打开）；
 - 移动端布局。
 
 `browser.html` 保留为跳转到 `index.html` 的兼容入口。
