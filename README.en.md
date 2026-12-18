@@ -70,73 +70,46 @@ coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.9135957
 
 ## What it covers
 
-| Capability                   | API                                                                          |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| WGS-84 ↔ GCJ-02              | `wgs84togcj02`, `gcj02towgs84`, `gcj02towgs84Exact`                          |
-| GCJ-02 ↔ BD-09               | `gcj02tobd09`, `bd09togcj02`                                                 |
-| WGS-84 ↔ BD-09               | `wgs84tobd09`, `bd09towgs84`, `bd09towgs84Iterative`                         |
-| Inverse accuracy options     | `gcj02towgs84` one-step approximation; `gcj02towgs84Exact` iterative inverse |
-| Legacy rectangle range check | `out_of_china` (used by coordinate conversions; original behavior preserved) |
-| Adaptive grid point check    | `isInChina`, `contains`, `getGridInfo`, and `coordtransform/china` subpath   |
-| Read-only constants          | `constants` (`PI`, `X_PI`, `KRASOVSKY_A`, `KRASOVSKY_EE`, `CHINA_BOUNDS`)    |
-
-`bd09towgs84` uses the one-step approximation; use `bd09towgs84Iterative` for higher accuracy.
+| Capability            | API                                                                                                                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Coordinate conversion | `wgs84togcj02`, `gcj02towgs84`, `gcj02towgs84Exact`, `gcj02tobd09`, `bd09togcj02`, `wgs84tobd09`, `bd09towgs84`, `bd09towgs84Iterative` |
+| China range           | `out_of_china` (legacy rectangle); `isInChina`, `contains`, `getGridInfo` (adaptive grid)                                               |
+| Other                 | `constants` read-only values                                                                                                            |
 
 ## Point-in-China check
 
-`isInChina` uses an adaptive bbox quadtree built from the DataV GeoAtlas China boundary
-and a nine-dash line fill:
-
 ![Adaptive China bbox grid](docs/assets/china-bbox-grid.en.svg)
 
+The grid is built from the DataV GeoAtlas China boundary and a nine-dash line fill. It has
+299 leaf boxes across 5 levels and expects **GCJ-02** input. It is a coarse outer
+approximation: near the boundary it can accept points up to one cell outside. `out_of_china`
+keeps the legacy rectangle behavior and is independent from the grid.
+
 ```js
-const { isInChina, contains, getGridInfo } = require('coordtransform/china');
+const { isInChina, getGridInfo } = require('coordtransform/china');
 
 isInChina(116.404, 39.915); // true — Beijing
-isInChina(139.6917, 35.6895); // false — Tokyo
 isInChina(115, 10); // true — inside the nine-dash line fill
-contains(115, 10); // true
+isInChina(139.6917, 35.6895); // false — Tokyo
 getGridInfo().leafCount; // 299
-
-// The grid expects GCJ-02 coordinates; convert WGS-84 first
-const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
-isInChina(gcj[0], gcj[1]); // true
 ```
-
-The main `index.js` also exposes `isInChina`, `contains` and `getGridInfo`. Loading
-`lib/china-grid.js` directly in a browser gives the `coordtransformChina` global.
-
-The current grid has 5 levels and 299 leaf boxes, with a maximum cell of about
-`1.9248° × 1.5677°`. It is a **coarse outer approximation**: near the boundary it can accept
-points up to one boundary cell outside, so do not use it as an exact national border.
-`out_of_china` keeps the legacy rectangle behavior and is independent from the grid.
-See [`docs/point-in-china.en.md`](docs/point-in-china.en.md) for data source, construction
-and trade-offs.
 
 ## Accuracy and limitations
 
-- The **19.84–709.42 m offset of WGS-84 → GCJ-02 is a coordinate offset, not a conversion
-  error**; the same location is hundreds of metres apart in the two systems.
-- GCJ-02 and BD-09 have no public official algorithm specification. This library implements
-  the widely used de facto reverse-engineered formula; absolute error against the
-  undisclosed official algorithm cannot be measured. Validate against authoritative map
+- The **19.84–709.42 m value is the intended WGS-84 → GCJ-02 coordinate offset, not a
+  conversion error**.
+- GCJ-02 and BD-09 have no public official algorithm specification; this library uses the
+  widely used de facto reverse-engineered formula. Validate against authoritative map
   services or surveyed control points for production-critical work.
-- **Inverse transforms**: `gcj02towgs84` (one-step) has mean residual 0.823 m and max
-  4.778 m; `gcj02towgs84Exact` (iterative) has max residual about `5.4 × 10⁻⁷ m`. BD-09
+- `gcj02towgs84` one-step approximation has mean residual 0.823 m and max 4.778 m;
+  `gcj02towgs84Exact` iterative inverse has max residual about `5.4 × 10⁻⁷ m`; BD-09
   round-trip max error is about 0.222 m.
-- **China grid**: precision about 80.8% and recall 100% against the DataV boundary plus
-  nine-dash fill; 100% coverage on sampled points inside the nine-dash fill.
-
-Formulas, units, error statistics and verification are in
-[`docs/parameters.md`](docs/parameters.md), [`docs/accuracy.en.md`](docs/accuracy.en.md)
-and [`docs/point-in-china.en.md`](docs/point-in-china.en.md).
 
 ## Documentation
 
-- [`docs/parameters.md`](docs/parameters.md) — constants, units, formulas, boundary notes and sources (Chinese)
-- [`docs/accuracy.md`](docs/accuracy.md) — error definitions, inverse methods and compatibility ([English summary](docs/accuracy.en.md))
-- [`docs/point-in-china.md`](docs/point-in-china.md) — DataV boundary, nine-dash fill and grid construction ([English summary](docs/point-in-china.en.md))
-- [`docs/assets/`](docs/assets/) — grid diagrams
+- [`docs/parameters.md`](docs/parameters.md) — constants, units, formulas and sources
+- [`docs/accuracy.en.md`](docs/accuracy.en.md) — error definitions, inverse methods and compatibility
+- [`docs/point-in-china.en.md`](docs/point-in-china.en.md) — China grid construction and trade-offs
 - [`examples/`](examples/) — Node.js and browser examples
 
 ## Development
