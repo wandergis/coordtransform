@@ -1,161 +1,214 @@
-# coordtransform 坐标转换
-****
-一个提供了百度坐标（BD09）、国测局坐标（火星坐标，GCJ02）、和WGS84坐标系之间的转换的工具模块。
+# coordtransform
 
-python版本：https://github.com/wandergis/coordTransform_py
+[![npm version](https://img.shields.io/npm/v/coordtransform.svg)](https://www.npmjs.com/package/coordtransform)
+[![CI](https://github.com/wandergis/coordtransform/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/wandergis/coordtransform/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-命令行版本(支持模块或在命令行直接转换geojson数据)：https://github.com/wandergis/coordtransform-cli
+WGS-84、GCJ-02（国测局坐标 / 火星坐标）和 BD-09（百度坐标）之间的经纬度转换库。
+零运行时依赖，支持 Node.js（CommonJS / ESM）、浏览器直接引用（UMD / AMD）以及
+TypeScript 类型声明。
 
-go语言社区版本：https://github.com/qichengzx/coordtransform
+**English**: A zero-dependency JavaScript library for converting between WGS-84, GCJ-02
+(China's "Mars coordinates") and BD-09 (Baidu coordinates). Coordinates are decimal
+degrees in `[longitude, latitude]` order. See [Usage](#安装与使用) and
+[API](#api).
 
-****
+> 2.2.0 是一次维护性升级：保留 2.1.x 四个核心函数的数值结果与调用方式，补充参数查证、
+> 精度说明、测试、类型声明、CI 和开源协作文件。变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
-### DataV.AI 🪄✨你的免费可视化智能助手已上线！🎉
-**DataV.AI 智能数据可视化**
-- ✅ 零门槛：地理、设计、代码？不需要！
-- ✅ 极速生成：地图/大屏/图表，一句话全搞定！
-- ✅ 职场开挂：交互地图惊艳客户，动态看板拿捏甲方，精美图表卷哭同事！
+## 坐标系说明
 
-🪄 现在体验 DataV.AI，免费生成你的首个智能可视化作品！
+| 坐标系     | 常见来源                              | 说明                                                 |
+| ---------- | ------------------------------------- | ---------------------------------------------------- |
+| **WGS-84** | GPS、国际地图、OpenStreetMap          | 国际通用的地心坐标系                                 |
+| **GCJ-02** | 高德、腾讯、Google 中国、国行设备定位 | 中国境内地图服务使用的坐标，相对 WGS-84 有非线性偏移 |
+| **BD-09**  | 百度地图、百度 SDK                    | 在 GCJ-02 基础上再做一次极坐标扰动                   |
 
-<a href="https://datav.aliyun.com/portal" target="_blank">https://datav.aliyun.com/portal</a>
+![坐标转换关系](docs/assets/coordinate-systems.svg)
 
-无需代码、不用设计，丢数据+说人话，分分钟生成专业级可视化作品，从此告别加班肝报告！
+GCJ-02 和 BD-09 没有公开的官方算法规范；本库实现的是社区广泛使用的反推公式。
+详细的参数来源、公式推导、单位、边界条件和不确定性见
+[`docs/parameters.md`](docs/parameters.md)。
 
-<a href="https://datav.aliyun.com/portal" target="_blank">
-    <img src="https://img.alicdn.com/imgextra/i1/O1CN01EjvA2G240HPUKw1Gm_!!6000000007328-0-tps-1080-1440.jpg" alt="DataV.AI 智能数据可视化" width="400"/>
-</a>
+## 安装与使用
 
-### 喜欢请扫码
-扫码关注DataV数据可视化公众号，获取更多知识
+### npm / Node.js
 
-<img src="https://img.alicdn.com/imgextra/i4/O1CN01pG1cIy1iLPnvfYhKm_!!6000000004396-0-tps-1280-1280.jpg" width="80px" alt="DataV数据可视化公众号二维码">
-
-## **支持node、浏览器（AMD方式和直接引用方式）**
-- GitHub地址：https://github.com/wandergis/coordtransform
-- npm地址：https://www.npmjs.com/package/coordtransform
-- 项目主页：http://wandergis.github.io/coordtransform/
-
-## 为什么写这个模块
-
-随着移动互联网的兴起，几乎每一个app都会去收集用户位置，如果恰好你在处理与地理定位相关的代码，并且不了解地理坐标系的话，肯定要被我大天朝各种坐标系搞晕。写这个模块的目的也是因为项目中app获取的坐标是百度sdk获取的，在做webgis可视化的时候各种偏，各种坐标不对，叠加错位。
-
-## 当前互联网地图的坐标系现状
-### 地球坐标 (WGS84)
-- 国际标准，从 GPS 设备中取出的数据的坐标系
-- 国际地图提供商使用的坐标系
-
-### 火星坐标 (GCJ-02)也叫国测局坐标系
-- 中国标准，从国行移动设备中定位获取的坐标数据使用这个坐标系
-- 国家规定： 国内出版的各种地图系统（包括电子形式），必须至少采用GCJ-02对地理位置进行首次加密。
-
-### 百度坐标 (BD-09)
-- 百度标准，百度 SDK，百度地图，Geocoding 使用
-- (本来就乱了，百度又在火星坐标上来个二次加密)
-
-## 开发过程需要注意的事
-- 从设备获取经纬度（GPS）坐标
-
-    		如果使用的是百度sdk那么可以获得百度坐标（bd09）或者火星坐标（GCJ02),默认是bd09
-    		如果使用的是ios的原生定位库，那么获得的坐标是WGS84
-    		如果使用的是高德sdk,那么获取的坐标是GCJ02
-- 互联网在线地图使用的坐标系
-
-		火星坐标系：
-    			iOS 地图（其实是高德）
-    			Google国内地图（.cn域名下）
-    			搜搜、阿里云、高德地图、腾讯
-		百度坐标系：
-    			当然只有百度地图
-		WGS84坐标系：
-    			国际标准，谷歌国外地图、osm地图等国外的地图一般都是这个
-# 举个例子
-笔者所在的公司app使用的是百度的sdk,需要对定位坐标做web可视化效果，百度地图提供的js api满足不了需求，选用leaflet来做可视化，这里要说到百度地图了，它使用的坐标系和切图的原点都不一致，并且其加偏还是非线性的，因此无法利用常用的加载方法去加载，放弃使用它的底图，选用了符合标准的高德底图，高德底图使用的是国测局坐标也就是GCJ02坐标系，如果简单的将app获取的经纬度叠加上去，就有可能你本来在百度大厦的位置就显示在西二旗地铁站了甚至更远，因此需要将bd09转成gcj02坐标系，这个时候这个库就有了用武之地，对点批量转换再加载到底图上，就可以让点显示在本应该出现的位置。
-
-	另外如果你拿到了一些WGS84的坐标，想加载到各种底图上就可以根据这个库在底图坐标系和你的数据坐标系之间进行转换。希望对大家有用吧。
-
-****
-
-
-### 安装（install）
-
-```
+```bash
 npm install coordtransform
 ```
 
+CommonJS：
 
-### 示例用法（Example&Usage）
-1 NodeJs用法
+```js
+const coordtransform = require('coordtransform');
 
+const bd = coordtransform.gcj02tobd09(116.404, 39.915);
+const gcj = coordtransform.bd09togcj02(116.404, 39.915);
+const wgsToGcj = coordtransform.wgs84togcj02(116.404, 39.915);
+const gcjToWgs = coordtransform.gcj02towgs84(116.404, 39.915);
 ```
-//国测局坐标(火星坐标,比如高德地图在用),百度坐标,wgs84坐标(谷歌国外以及绝大部分国外在线地图使用的坐标)
-var coordtransform=require('coordtransform');
-//百度经纬度坐标转国测局坐标
-var bd09togcj02=coordtransform.bd09togcj02(116.404, 39.915);
-//国测局坐标转百度经纬度坐标
-var gcj02tobd09=coordtransform.gcj02tobd09(116.404, 39.915);
-//wgs84转国测局坐标
-var wgs84togcj02=coordtransform.wgs84togcj02(116.404, 39.915);
-//国测局坐标转wgs84坐标
-var gcj02towgs84=coordtransform.gcj02towgs84(116.404, 39.915);
-console.log(bd09togcj02);
-console.log(gcj02tobd09);
-console.log(wgs84togcj02);
-console.log(gcj02towgs84);
-//result
-//bd09togcj02:   [ 116.39762729119315, 39.90865673957631 ]
-//gcj02tobd09:   [ 116.41036949371029, 39.92133699351021 ]
-//wgs84togcj02:  [ 116.41024449916938, 39.91640428150164 ]
-//gcj02towgs84:  [ 116.39775550083061, 39.91359571849836 ]
-```
-2 浏览器用法
-直接引用目录内的index.js，会有一个coordtransform的全局对象暴露出来，也支持用AMD加载器加载
 
+ESM：
+
+```js
+import coordtransform, { wgs84togcj02, gcj02towgs84Exact } from 'coordtransform';
+
+const gcj = wgs84togcj02(116.404, 39.915);
+const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
 ```
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>coordTransform</title>
-</head>
-<body>
-<h1>请按F12打开控制台查看结果</h1>
+
+### 浏览器直接引用
+
+`index.js` 是 UMD 文件，直接引用后会暴露全局对象 `coordtransform`，也支持 AMD 加载器：
+
+```html
 <script src="index.js"></script>
 <script>
-    //国测局坐标(火星坐标,比如高德地图在用),百度坐标,wgs84坐标(谷歌国外以及绝大部分国外在线地图使用的坐标)
-    //百度经纬度坐标转国测局坐标
-    var bd09togcj02 = coordtransform.bd09togcj02(116.404, 39.915);
-    //国测局坐标转百度经纬度坐标
-    var gcj02tobd09 = coordtransform.gcj02tobd09(116.404, 39.915);
-    //wgs84转国测局坐标
-    var wgs84togcj02 = coordtransform.wgs84togcj02(116.404, 39.915);
-    //国测局坐标转wgs84坐标
-    var gcj02towgs84 = coordtransform.gcj02towgs84(116.404, 39.915);
-    console.log(bd09togcj02);
-    console.log(gcj02tobd09);
-    console.log(wgs84togcj02);
-    console.log(gcj02towgs84);
-    //result
-    //bd09togcj02:   [ 116.39762729119315, 39.90865673957631 ]
-    //gcj02tobd09:   [ 116.41036949371029, 39.92133699351021 ]
-    //wgs84togcj02:  [ 116.41024449916938, 39.91640428150164 ]
-    //gcj02towgs84:  [ 116.39775550083061, 39.91359571849836 ]
+  const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
+  console.log(gcj);
 </script>
-</body>
-</html>
 ```
-### todos
-- 墨卡托坐标
-- geojson转换
-- 批量转换
-- turf插件
-- leaflet插件
 
-### sometipes
-对于做GIS的人来说，底图对我们还是很重要的，有时候看国外的底图很好看，换上之后发现坐标位置全部不对，因此写了这个包帮助大家完成坐标的转换，方便大家的使用，喜欢的童鞋请star。
+完整示例见 [`examples/node.js`](examples/node.js) 和
+[`examples/browser.html`](examples/browser.html)。
 
-### 友情推荐
-[蚂蚁开源基于 WebGL 的开源大规模地理空间数据可视分析引擎 L7](https://github.com/antvis/l7) 喜欢的童鞋请 star。
+### 示例输出
 
+以 `(116.404, 39.915)` 为输入：
 
+```js
+coordtransform.bd09togcj02(116.404, 39.915); // [116.39762729119315, 39.90865673957631]
+coordtransform.gcj02tobd09(116.404, 39.915); // [116.41036949371029, 39.92133699351022]
+coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.91640428150164]
+coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
+```
 
+## API
+
+所有函数接收 `(lng, lat)`，顺序为**经度、纬度**，单位为**十进制度**，返回
+`[lng, lat]`。数字字符串输入仍然支持；非法输入返回 `NaN` 分量，不抛异常。
+
+| 函数                                                      | 说明                                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `bd09togcj02(bdLng, bdLat)`                               | BD-09 → GCJ-02                                                                    |
+| `gcj02tobd09(lng, lat)`                                   | GCJ-02 → BD-09                                                                    |
+| `wgs84togcj02(lng, lat)`                                  | WGS-84 → GCJ-02；中国矩形外返回原值                                               |
+| `gcj02towgs84(lng, lat)`                                  | GCJ-02 → WGS-84；历史上的**一步近似**，默认行为与 2.1.x 一致                      |
+| `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)` | GCJ-02 → WGS-84；固定点迭代数值逆，默认 `maxIterations = 10`、`tolerance = 1e-9°` |
+| `wgs84tobd09(lng, lat)`                                   | WGS-84 → BD-09，经 GCJ-02 中转                                                    |
+| `bd09towgs84(lng, lat)`                                   | BD-09 → WGS-84，经 GCJ-02 中转（默认一步逆）                                      |
+| `out_of_china(lng, lat)`                                  | 判断是否在 `73.66–135.05°E, 3.86–53.55°N` 的开放矩形之外                          |
+| `constants`                                               | 只读常量：`PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS`             |
+
+TypeScript 声明在 [`index.d.ts`](index.d.ts)，支持默认导入、命名导入和浏览器全局类型。
+
+## 参数与精度
+
+### 核心参数
+
+| 参数                |                           值 | 单位               | 来源                                     |
+| ------------------- | ---------------------------: | ------------------ | ---------------------------------------- |
+| 长半轴 `a`          |                    6,378,245 | m                  | 克拉索夫斯基 1940 椭球，EPSG:7024        |
+| 扁率倒数 `1/f`      |                        298.3 | —                  | 同上                                     |
+| 第一偏心率平方 `e²` |         0.006693421622965943 | —                  | `2f - f²`，与代码常量差为 0              |
+| `X_PI`              |            52.35987755982988 | rad / BD-09 度单位 | `π × 3000 / 180`                         |
+| 中国矩形            | 73.66–135.05°E，3.86–53.55°N | °                  | 事实标准中的快速预过滤矩形，**不是国界** |
+
+### 精度结论
+
+- **正变换**：在中国矩形内均匀采样 100,000 点，WGS-84 → GCJ-02 的偏移量为
+  19.84–709.42 m，均值 387.61 m，与公开资料中“通常 100–700 m”的量级一致。
+- **默认逆变换**：`gcj02towgs84` 的一步近似残差均值为 0.82 m、P95 为 2.20 m、
+  最大 4.78 m（高纬度地区更明显）。需要亚米级一致性时请使用
+  `gcj02towgs84Exact`（100,000 点最大残差约 5.4 × 10⁻⁷ m）。
+- **BD-09 往返**：`gcj02tobd09` 后再 `bd09togcj02` 的最大误差约 0.22 m。
+- **中国矩形边界**：边界两侧存在 118–596 m 的跳变；跨境或需要连续过渡的数据应使用
+  行政边界多边形并在缓冲区做过渡处理，详见 [`docs/parameters.md`](docs/parameters.md)。
+
+![逆变换残差](docs/assets/inverse-cdf.svg)
+
+> 没有 GCJ-02 / BD-09 的公开官方规范，以上“精度”是相对事实标准公式的自洽性检验，
+> 不是相对官方保密算法的真值误差。测绘级应用请用权威控制点交叉验证。
+
+完整推导、误差统计和复现方法见 [`docs/parameters.md`](docs/parameters.md) 与
+[`docs/accuracy.md`](docs/accuracy.md)。
+
+## 中国境内“退化网格”方案评估
+
+我们评估了用规则网格（NTv2 风格的双线性内插）和自适应/退化四叉树近似 GCJ-02 偏移场，
+并把实现和基准放在仓库中：
+
+- 规则网格要得到 0.09 m 最大误差需要 0.01° 步长、30,520,770 个节点、约 244 MB 内存，
+  吞吐仅约为解析公式的 1.3 倍；
+- 0.1° 网格（约 2.45 MB）最大误差 8.46 m，吞吐约为解析公式的 3.4 倍；
+- 自适应/退化四叉树在 20 m 容差下仍有 36 m 实测最大误差，叶子数 42.7 万、估算内存
+  68 MB，速度和精度都劣于同量级的规则网格。
+
+结论：**网格/退化网格不适合作为本库默认方案**；它只在“应用层需要百万级渲染且能接受
+2–10 m 误差”的特定场景有价值。详细实验、图表、误差上界推导和实现建议见
+[`docs/degenerate-grid.md`](docs/degenerate-grid.md)。
+
+![网格误差](docs/assets/grid-error.svg)
+
+## 开发
+
+要求 Node.js >= 20.19（推荐 22，见 `.nvmrc`）。
+
+```bash
+npm install
+npm test              # Node 内置测试运行器
+npm run test:coverage # 覆盖率
+npm run test:types    # TypeScript 声明检查
+npm run lint          # ESLint
+npm run format:check  # Prettier
+npm run validate      # 重新生成参数校验数据
+npm run benchmark:grid # 重新运行网格基准（约 30 秒）
+npm run docs:assets   # 重新生成 docs/assets/*.svg
+```
+
+目录结构：
+
+```text
+.
+├── index.js                  # UMD / CommonJS 实现（浏览器可直接引用）
+├── index.mjs                 # ESM 入口
+├── index.d.ts                # TypeScript 声明
+├── docs/                     # 参数查证、精度说明、退化网格评估、数据与图表
+├── examples/                 # Node 与浏览器示例
+├── experimental/             # 网格实验实现（不随包发布）
+├── scripts/                  # 参数校验、基准、图表生成
+├── test/                     # 单元测试与精度测试
+├── test-d/                   # 类型使用测试
+└── .github/                  # CI、Issue/PR 模板
+```
+
+## 引用
+
+如果本库对你有帮助，可以引用为：
+
+```bibtex
+@misc{coordtransform,
+  author = {Wandergis},
+  title = {coordtransform: Coordinate conversion between WGS-84, GCJ-02 and BD-09},
+  year = {2015--2026},
+  url = {https://github.com/wandergis/coordtransform},
+  note = {MIT License}
+}
+```
+
+机器可读的引用信息见 [`CITATION.cff`](CITATION.cff)。
+
+## 相关项目
+
+- Python 版本：<https://github.com/wandergis/coordTransform_py>
+- 命令行 / GeoJSON 版本：<https://github.com/wandergis/coordtransform-cli>
+- Go 社区版本：<https://github.com/qichengzx/coordtransform>
+
+## 贡献与许可
+
+欢迎提交 Issue 和 Pull Request，请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+行为准则见 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)，安全问题见
+[SECURITY.md](SECURITY.md)。
+
+本项目采用 [MIT License](LICENSE)。

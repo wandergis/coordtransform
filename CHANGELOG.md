@@ -1,0 +1,62 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [2.2.0] - 2026-12-18
+
+Maintenance and open-source readiness release. The four 2.1.x public functions keep their
+names, arguments, return shape and numeric outputs.
+
+### Added
+
+- `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)`: fixed-point numerical inverse
+  of `wgs84togcj02` (default `tolerance = 1e-9°`). This avoids the 0.8–4.8 m residual of
+  the historical one-step inverse.
+- `wgs84tobd09` and `bd09towgs84` convenience helpers.
+- Public `out_of_china` predicate and frozen `constants` object.
+- ESM entry point (`index.mjs`) and TypeScript declarations (`index.d.ts`).
+- Node test suite (`node --test`) covering known values, boundaries, round-trips, inverse
+  residuals, ESM and type usage.
+- ESLint 9/10 flat config, Prettier config, EditorConfig and `.nvmrc`.
+- Parameter validation script (`npm run validate`) and generated data under `docs/data/`.
+- Grid experiment (`experimental/degenerate-grid.js`), benchmark (`npm run benchmark:grid`)
+  and evaluation in `docs/degenerate-grid.md`.
+- SVG documentation figures generated from the validation and benchmark data.
+- Open-source collaboration files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
+  `CITATION.cff`, GitHub Issue/PR templates, Dependabot and CI workflow.
+- Examples under `examples/` for Node.js and the browser.
+
+### Changed
+
+- Reworked `index.js` comments and internal names for readability; the four core functions
+  were checked against 2.1.2 on 200,000 random points with a maximum absolute difference of
+  `0`.
+- Corrected comments: `ee` is the first eccentricity squared (not flattening), and the
+  one-step inverse error is documented as measured (mean 0.82 m, max 4.78 m), rather than
+  described as sub-metre everywhere.
+- Modernized `package.json` metadata, fixed the repository URL, added `exports`, `files`,
+  `engines` (Node >= 20.19) and explicit CommonJS/ESM entry points.
+- Rewrote `README.md`: removed promotional content, added installation, API, parameter,
+  accuracy, evaluation, development and citation sections.
+- Updated `LICENSE` copyright holder to include contributors.
+- Expanded `.gitignore` and `.gitattributes` for the current toolchain.
+- Moved the legacy demo from `test/app.js` / `test/index.html` to `examples/`.
+
+### Removed
+
+- Promotional blocks and external advertisement images from `README.md`.
+
+### Security
+
+- Removed a credential-like placeholder from the `package.json` repository URL.
+
+## [2.1.2] - 2015
+
+Historical release. The repository does not record an exact release date for this version.
+It provided the four UMD functions `bd09togcj02`, `gcj02tobd09`, `wgs84togcj02` and
+`gcj02towgs84` with zero runtime dependencies.
