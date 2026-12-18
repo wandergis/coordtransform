@@ -1,23 +1,27 @@
-# coordtransform
+![coordtransform](docs/assets/readme-banner.svg)
 
-[English](README.md) | [Chinese](README.zh-CN.md)
+**English** · [Chinese](README.zh-CN.md)
 
-[![npm version](https://img.shields.io/npm/v/coordtransform.svg)](https://www.npmjs.com/package/coordtransform)
-[![CI](https://github.com/wandergis/coordtransform/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/wandergis/coordtransform/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+`coordtransform` converts coordinates between **WGS-84**, **GCJ-02** (China's "Mars coordinates")
+and **BD-09** (Baidu coordinates). It also includes an adaptive bbox grid for fast
+point-in-China checks. The library has no runtime dependencies and ships as CommonJS, ESM,
+browser UMD and TypeScript declarations.
 
-A zero-dependency JavaScript library for converting coordinates between WGS-84, GCJ-02
-(China's "Mars coordinates") and BD-09 (Baidu coordinates), with an optional fast
-point-in-China predicate backed by an adaptive bbox grid.
+> **Version 3.0.0** changes the China-range check used by `out_of_china` and coordinate
+> conversions from the legacy rectangle to an adaptive grid. Results near the old border
+> and offshore areas can differ from 2.x. See [CHANGELOG.md](CHANGELOG.md).
 
-## What it does
+## At a glance
 
-- Converts between **WGS-84**, **GCJ-02** and **BD-09** in decimal degrees.
-- Works in CommonJS, ESM, browsers via a UMD `<script>` tag, and TypeScript projects.
-- Provides `gcj02towgs84Iterative` when sub-metre inverse consistency is required.
-- Provides `coordtransform/china` for fast point-in-China checks, including the nine-dash
-  line interior fill.
-- Has zero runtime dependencies; the core browser file is self-contained.
+|                        |                                                                             |
+| ---------------------- | --------------------------------------------------------------------------- |
+| **Coordinate systems** | WGS-84, GCJ-02, BD-09                                                       |
+| **Input / output**     | `(lng, lat)` in decimal degrees → `[lng, lat]`                              |
+| **Runtime**            | Zero runtime dependencies; Node.js >= 20.19; browsers via UMD               |
+| **Module formats**     | CommonJS, ESM, browser UMD/AMD, TypeScript                                  |
+| **Inverse modes**      | Fast one-step approximation and iterative numerical inverse                 |
+| **China range**        | Adaptive bbox grid built from DataV GeoAtlas boundary + nine-dash line fill |
+| **Package size**       | Core `index.js` is self-contained; grid data is embedded                    |
 
 ## Quick start
 
@@ -25,7 +29,7 @@ point-in-China predicate backed by an adaptive bbox grid.
 npm install coordtransform
 ```
 
-CommonJS:
+**CommonJS**
 
 ```js
 const coordtransform = require('coordtransform');
@@ -35,7 +39,7 @@ const gcjToWgs = coordtransform.gcj02towgs84Approx(116.404, 39.915);
 const bd = coordtransform.gcj02tobd09(116.404, 39.915);
 ```
 
-ESM:
+**ESM**
 
 ```js
 import coordtransform, { wgs84togcj02, gcj02towgs84Iterative } from 'coordtransform';
@@ -44,21 +48,22 @@ const gcj = wgs84togcj02(116.404, 39.915);
 const wgs = gcj02towgs84Iterative(gcj[0], gcj[1]);
 ```
 
-Browser:
+**Browser**
 
 ```html
 <script src="index.js"></script>
 <script>
   const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
-  console.log(gcj);
+  const wgs = coordtransform.gcj02towgs84Iterative(gcj[0], gcj[1]);
 </script>
 ```
 
-All functions take `(lng, lat)` in decimal degrees and return `[lng, lat]`.
+All functions take `(lng, lat)` and return `[lng, lat]`. String numbers are accepted;
+invalid input produces `NaN` components rather than throwing.
 
 ### Example output
 
-With input `(116.404, 39.915)`:
+Input `(116.404, 39.915)`:
 
 ```js
 coordtransform.bd09togcj02(116.404, 39.915); // [116.39762729119315, 39.90865673957631]
@@ -75,82 +80,101 @@ coordtransform.gcj02towgs84Approx(116.404, 39.915); // [116.39775550083061, 39.9
 | **GCJ-02** | `gcj02towgs84Approx`, `gcj02towgs84Iterative` | —              | `gcj02tobd09` |
 | **BD-09**  | `bd09towgs84`                                 | `bd09togcj02`  | —             |
 
-The Chinese point-in-China predicate is available as:
+| Function                                                      | Purpose                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `wgs84togcj02(lng, lat)`                                      | WGS-84 → GCJ-02; identity outside the China grid                   |
+| `gcj02tobd09(lng, lat)`                                       | GCJ-02 → BD-09                                                     |
+| `bd09togcj02(bdLng, bdLat)`                                   | BD-09 → GCJ-02                                                     |
+| `gcj02towgs84Approx(lng, lat)`                                | GCJ-02 → WGS-84; fast one-step approximation                       |
+| `gcj02towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | GCJ-02 → WGS-84; fixed-point numerical inverse                     |
+| `wgs84tobd09(lng, lat)`                                       | WGS-84 → BD-09 through GCJ-02                                      |
+| `bd09towgs84(lng, lat)`                                       | BD-09 → WGS-84 through GCJ-02; uses the approximate inverse        |
+| `out_of_china(lng, lat)`                                      | Whether a point is outside the adaptive China grid                 |
+| `isInChina(lng, lat)` / `contains(lng, lat)`                  | Whether a point is inside the adaptive China grid                  |
+| `isOutOfChina(lng, lat)`                                      | Alias of `out_of_china`                                            |
+| `getGridInfo()`                                               | Grid bbox, depth, leaf count, nine-dash fill metadata and checksum |
+| `constants`                                                   | Frozen `PI`, `X_PI`, `KRASOVSKY_A`, `KRASOVSKY_EE`, `CHINA_BOUNDS` |
+
+Legacy inverse names are kept as deprecated aliases: `gcj02towgs84` → `gcj02towgs84Approx`
+and `gcj02towgs84Exact` → `gcj02towgs84Iterative`.
+
+## Point-in-China check
+
+The same grid is available from the main package and as the optional
+`coordtransform/china` subpath:
 
 ```js
 const { isInChina, contains, isOutOfChina, getGridInfo } = require('coordtransform/china');
 
-isInChina(116.404, 39.915); // true
-isInChina(139.6917, 35.6895); // false
-isInChina(115, 10); // true (inside the nine-dash line fill)
+isInChina(116.404, 39.915); // true — Beijing
+isInChina(139.6917, 35.6895); // false — Tokyo
+isInChina(115, 10); // true — inside the nine-dash line fill
+contains(115, 10); // true
+isOutOfChina(0, 0); // true
+getGridInfo().leafCount; // 299
 ```
 
-The main package also exposes `out_of_china`, `isInChina`, `contains`, `isOutOfChina`
-and `getGridInfo`; `out_of_china` and the coordinate conversions use the same grid.
+In a browser, load `lib/china-grid.js` to get the `coordtransformChina` global; `index.js`
+also exposes the same functions on `coordtransform`.
 
-Legacy inverse names `gcj02towgs84` and `gcj02towgs84Exact` remain as deprecated aliases
-for `gcj02towgs84Approx` and `gcj02towgs84Iterative`.
+The grid is built from DataV GeoAtlas `100000.json` plus a derived South China Sea fill:
+
+- root bbox: `[73.5023, 3.3971, 135.0957, 53.5633]`, coordinates rounded to 4 decimals;
+- 5-level quadtree, **299 leaf boxes**, max cell about `1.9248° × 1.5677°` (~174 km north–south);
+- **80.8% precision / 100% recall** against the DataV boundary plus nine-dash fill;
+- **100% coverage** on 10,000 sampled points inside the nine-dash fill;
+- about 14–17 million point queries per second in the benchmark.
+
+The grid is an outer approximation: points near the boundary can be accepted up to one
+boundary cell beyond the DataV polygon. See [docs/point-in-china.md](docs/point-in-china.md)
+for the data source, construction, depth trade-offs and limitations.
 
 ## Accuracy and limitations
 
-### WGS-84 to GCJ-02: offset versus error
+### WGS-84 → GCJ-02: offset, not error
 
-WGS-84 to GCJ-02 applies an intentional nonlinear offset. Across 44,748 sampled points
-inside the China grid, the offset magnitude is **22.92–696.99 m** (mean **420.17 m**).
-This is the GCJ-02 offset itself, not a conversion error; a WGS-84 coordinate and its
-GCJ-02 counterpart are expected to be hundreds of metres apart.
+WGS-84 → GCJ-02 applies an intentional nonlinear offset. Across 44,748 sampled points inside
+the China grid, the offset is **22.92–696.99 m** (mean **420.17 m**). This is the GCJ-02
+offset itself, not a conversion error: the same physical location has coordinates hundreds
+of metres apart in the two systems.
 
-There is no public official specification for GCJ-02 or BD-09. The library implements the
-widely used de facto reverse-engineered formula, so its absolute error against the
-undisclosed official algorithm cannot be measured. Validate against authoritative map
+Neither GCJ-02 nor BD-09 has a public official algorithm specification. This library
+implements the widely used de facto reverse-engineered formula, so absolute error against
+the undisclosed official algorithm cannot be measured. Validate against authoritative map
 services or surveyed control points for production-critical work.
 
 ### Inverse and round-trip errors
 
-The approximation error in this library is in the **GCJ-02 → WGS-84** and BD-09 inverse
-paths, not in the forward WGS-84 → GCJ-02 offset:
+| Operation                       |         Mean |          P95 |          Max | Notes                                                                          |
+| ------------------------------- | -----------: | -----------: | -----------: | ------------------------------------------------------------------------------ |
+| `gcj02towgs84Approx` (one-step) |      0.921 m |      2.341 m |      4.250 m | Measured by forwarding the inverse result again against the input GCJ-02 point |
+| `gcj02towgs84Iterative`         | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse; default `maxIterations=10`, `tolerance=1e-9°`   |
+| `gcj02tobd09` → `bd09togcj02`   |      0.057 m |            — |      0.220 m | BD-09 round trip                                                               |
 
-| Operation                               |         Mean |          P95 |          Max | Notes                                                                           |
-| --------------------------------------- | -----------: | -----------: | -----------: | ------------------------------------------------------------------------------- |
-| `gcj02towgs84Approx` (one-step inverse) |      0.921 m |      2.341 m |      4.250 m | Residual measured by forwarding again and comparing with the input GCJ-02 point |
-| `gcj02towgs84Iterative`                 | 2.5 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse                                                   |
-| `gcj02tobd09` → `bd09togcj02`           |      0.057 m |            — |      0.220 m | BD-09 round trip                                                                |
+The one-step residual grows at higher latitudes because the longitude scale changes with
+`cos(latitude)`. Use `gcj02towgs84Iterative` when sub-metre consistency matters. The
+default remains the fast one-step approximation.
 
-The one-step inverse residual grows at higher latitudes because the longitude scale changes
-with `cos(latitude)`. Use `gcj02towgs84Iterative` when sub-metre consistency matters. The
-current default remains the historical one-step formula.
+### China-range grid
 
-### China extent grid
-
-Starting with **3.0.0**, `out_of_china` (and the GCJ-02 gating in coordinate conversions)
-uses an adaptive bbox grid generated from the DataV GeoAtlas country boundary plus a
-derived nine-dash line interior fill, replacing the legacy rectangle:
-
-- root bbox: `[73.5023, 3.3971, 135.0957, 53.5633]`, coordinates kept to 4 decimals;
-- 5-level quadtree, 299 leaf bboxes, embedded data about 4.7 KB;
-- max cell size about `1.9248° × 1.5677°` (about 174 km north-south);
-- precision about **80.8%**, recall **100%** against the DataV boundary plus nine-dash fill;
-- point query throughput about 14–17 million operations per second in the benchmark;
-- ten thousand sampled points inside the nine-dash fill were all covered.
-
-The grid is a coarse outer approximation. Points near the boundary can be accepted up to
-one boundary cell beyond the DataV polygon. See
-[`docs/point-in-china.md`](docs/point-in-china.md) for the data source, construction,
-depth trade-offs and limitations.
-
-The 3.0.0 grid-backed boundary is a breaking change for coordinate conversions near the
-old rectangle border. Pin a 2.x version if you need the legacy rectangle behavior.
+Starting with 3.0.0, `out_of_china` and the GCJ-02 gate in coordinate conversions use the
+adaptive grid rather than the old rectangle. The grid is coarse and intentionally favors
+speed and continuous coverage; it should not be treated as an exact national border.
+Detailed validation lives in [docs/accuracy.md](docs/accuracy.md) and
+[docs/parameters.md](docs/parameters.md).
 
 ## Documentation
 
-Implementation details and deeper checks live in the documentation:
+Technical notes and reproducible checks are in `docs/`:
 
-- [`docs/parameters.md`](docs/parameters.md): constants, units, formulas, boundary notes and sources.
-- [`docs/accuracy.md`](docs/accuracy.md): error definitions, inverse methods and compatibility notes.
-- [`docs/point-in-china.md`](docs/point-in-china.md): DataV boundary processing, nine-dash fill and grid trade-offs.
-- [`docs/degenerate-grid.md`](docs/degenerate-grid.md): evaluation of grid approximations for the GCJ-02 offset field.
-- [`docs/assets/`](docs/assets/): generated diagrams and charts.
-- [`examples/`](examples/): Node.js and browser examples.
+- [docs/parameters.md](docs/parameters.md) — constants, units, formulas, boundary notes and sources
+- [docs/accuracy.md](docs/accuracy.md) — error definitions, inverse methods and compatibility
+- [docs/point-in-china.md](docs/point-in-china.md) — DataV boundary, nine-dash fill and grid trade-offs
+- [docs/degenerate-grid.md](docs/degenerate-grid.md) — evaluation of grid approximations for the GCJ-02 offset field
+- [docs/assets/](docs/assets/) — diagrams and charts
+- [examples/](examples/) — Node.js and browser examples
+
+The detailed docs are currently written in Chinese.
 
 ## Development
 
@@ -167,9 +191,8 @@ npm run build:china-grid
 npm run benchmark:china-grid
 ```
 
-More contributor details are in [`CONTRIBUTING.md`](CONTRIBUTING.md), with behavior
-guidelines in [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and security reporting in
-[`SECURITY.md`](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and
+[SECURITY.md](SECURITY.md).
 
 ## Citation
 
@@ -183,13 +206,7 @@ guidelines in [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) and security reporting 
 }
 ```
 
-Machine-readable metadata is in [`CITATION.cff`](CITATION.cff).
-
-## Related projects
-
-- Python version: <https://github.com/wandergis/coordTransform_py>
-- CLI / GeoJSON version: <https://github.com/wandergis/coordtransform-cli>
-- Community Go version: <https://github.com/qichengzx/coordtransform>
+Machine-readable metadata is in [CITATION.cff](CITATION.cff).
 
 ## License
 
