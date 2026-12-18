@@ -1,26 +1,79 @@
 {
   "name": "coordtransform",
-  "version": "2.1.2",
-  "description": "A common coordinate systems conversion module!",
+  "version": "2.2.0",
+  "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09 (China map coordinates).",
   "main": "index.js",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md",
+    "CITATION.cff",
+    "docs/parameters.md",
+    "docs/accuracy.md",
+    "docs/degenerate-grid.md",
+    "docs/assets/",
+    "docs/data/",
+    "examples/",
+    "experimental/",
+    "scripts/"
+  ],
   "scripts": {
-    "test": "node test/app.js"
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "test:types": "tsc -p tsconfig.types.json",
+    "validate": "node scripts/validate-parameters.js",
+    "benchmark:grid": "node --expose-gc scripts/benchmark-grid.js",
+    "docs:assets": "node scripts/generate-doc-assets.js",
+    "prepublishOnly": "npm run lint && npm run test && npm run test:types"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://wandergis@github.com/wandergis/coordtransform.git"
+    "url": "git+https://github.com/wandergis/coordtransform.git"
   },
   "keywords": [
     "coordinate",
+    "coordinates",
     "wgs84",
-    "bd09",
     "gcj02",
+    "bd09",
+    "china",
+    "geojson",
     "transform"
   ],
-  "author": "wandergis",
+  "author": "Wandergis",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/wandergis/coordtransform/issues"
   },
-  "homepage": "http://wandergis.github.io/coordtransform"
+  "homepage": "https://github.com/wandergis/coordtransform#readme",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-formatter-unix": "^9.0.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
 }
