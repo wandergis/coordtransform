@@ -7,6 +7,15 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-18
+
+### Changed
+
+- Updated npm package description and keywords to focus on coordinate systems and conversion logic.
+- Added the MapLibre-based map tool example with multi-basemap support, coordinate conversion-aware point picking, local CSV / GeoJSON / JSON upload, source CRS comparison and target CRS export.
+- Added GitHub Pages deployment for the example app, a live demo link and screenshot in READMEs.
+- Fixed initial marker placement, map picking stability, mobile horizontal overflow and iOS Safari input zoom on the example page.
+
 ## [2.2.0] - 2026-12-18
 
 ### Added
