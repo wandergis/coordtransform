@@ -134,6 +134,31 @@ TypeScript 声明在 [`index.d.ts`](index.d.ts)，支持默认导入、命名导
 完整推导、误差统计和复现方法见 [`docs/parameters.md`](docs/parameters.md) 与
 [`docs/accuracy.md`](docs/accuracy.md)。
 
+## 中国范围点判定（可选子模块）
+
+`coordtransform/china` 使用 DataV GeoAtlas 中国边界（GCJ-02）生成多尺度 bbox 四叉树，
+用于快速判断一个点是否在中国范围内。它和主包的 GCJ-02 坐标偏移计算相互独立。
+
+```js
+const { isInChina, getGridInfo } = require('coordtransform/china');
+
+isInChina(116.404, 39.915); // true
+isInChina(139.6917, 35.6895); // false
+getGridInfo(); // bbox、深度、叶子数、数据来源和 SHA-256
+```
+
+默认 `maxDepth = 8`：内部区域保留大 bbox，边界按需细分到约 0.24° × 0.20°；共 3,056 个叶子 bbox，
+内嵌数据约 21 KB。与当前 `out_of_china` 矩形相比（在 DataV 边界 bbox 内采样 200,000 点）：
+
+| 方案                             | 精确率 |  召回率 |          吞吐 |
+| -------------------------------- | -----: | ------: | ------------: |
+| 当前矩形 `out_of_china`          |  31.6% | 99.997% |  1.22 亿次/秒 |
+| 自适应 bbox 网格 depth=8（默认） |  94.9% |    100% | 1,444 万次/秒 |
+| DataV 多边形直接点包含           |   100% |    100% |   6.5 万次/秒 |
+
+详细的数据来源、划分方式、各深度对比和限制见
+[`docs/point-in-china.md`](docs/point-in-china.md)。
+
 ## 中国境内“退化网格”方案评估
 
 我们评估了用规则网格（NTv2 风格的双线性内插）和自适应/退化四叉树近似 GCJ-02 偏移场，
@@ -163,7 +188,9 @@ npm run test:types    # TypeScript 声明检查
 npm run lint          # ESLint
 npm run format:check  # Prettier
 npm run validate      # 重新生成参数校验数据
-npm run benchmark:grid # 重新运行网格基准（约 30 秒）
+npm run build:china-grid # 从 DataV 快照重建中国范围 bbox 网格
+npm run benchmark:china-grid # 重新运行中国范围点判定基准
+npm run benchmark:grid # 重新运行偏移场网格基准（约 30 秒）
 npm run docs:assets   # 重新生成 docs/assets/*.svg
 ```
 
@@ -174,9 +201,11 @@ npm run docs:assets   # 重新生成 docs/assets/*.svg
 ├── index.js                  # UMD / CommonJS 实现（浏览器可直接引用）
 ├── index.mjs                 # ESM 入口
 ├── index.d.ts                # TypeScript 声明
-├── docs/                     # 参数查证、精度说明、退化网格评估、数据与图表
+├── lib/                      # 可选子模块（中国范围点判定）
+├── data/                     # DataV 边界快照与生成的 bbox 网格
+├── docs/                     # 参数查证、精度说明、网格评估、数据与图表
 ├── examples/                 # Node 与浏览器示例
-├── experimental/             # 网格实验实现（不随包发布）
+├── experimental/             # 偏移场网格实验实现
 ├── scripts/                  # 参数校验、基准、图表生成
 ├── test/                     # 单元测试与精度测试
 ├── test-d/                   # 类型使用测试

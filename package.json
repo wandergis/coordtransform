@@ -12,12 +12,20 @@
       "require": "./index.js",
       "default": "./index.js"
     },
+    "./china": {
+      "types": "./lib/china-grid.d.ts",
+      "import": "./lib/china-grid.mjs",
+      "require": "./lib/china-grid.js",
+      "default": "./lib/china-grid.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
     "index.mjs",
     "index.d.ts",
+    "lib/",
+    "data/china-bbox-grid.json",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
@@ -40,7 +48,9 @@
     "test:coverage": "node --test --experimental-test-coverage",
     "test:types": "tsc -p tsconfig.types.json",
     "validate": "node scripts/validate-parameters.js",
+    "build:china-grid": "node scripts/build-china-grid.js",
     "benchmark:grid": "node --expose-gc scripts/benchmark-grid.js",
+    "benchmark:china-grid": "node scripts/benchmark-china-grid.js",
     "docs:assets": "node scripts/generate-doc-assets.js",
     "prepublishOnly": "npm run lint && npm run test && npm run test:types"
   },

@@ -1,0 +1,277 @@
+{
+  "generatedAt": "2026-12-18T03:39:30.833Z",
+  "runtime": {
+    "node": "v22.22.0",
+    "platform": "darwin",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz"
+  },
+  "source": {
+    "name": "DataV GeoAtlas 100000.json",
+    "url": "https://geo.datav.aliyun.com/areas_v3/bound/100000.json",
+    "coordinateSystem": "GCJ-02",
+    "polygonCount": 277
+  },
+  "reference": "Even-odd point-in-polygon over DataV country MultiPolygon.",
+  "sampleCount": 200000,
+  "speedSampleCount": 500000,
+  "truthInsideCount": 62464,
+  "currentBbox": {
+    "classification": {
+      "tp": 62462,
+      "fp": 134942,
+      "fn": 2,
+      "tn": 2594,
+      "precision": 0.3164170938785435,
+      "recall": 0.9999679815573771,
+      "falsePositiveRate": 0.67471,
+      "falseNegativeRate": 0.00001
+    },
+    "speed": {
+      "sampleCount": 500000,
+      "elapsedMs": 4.108171000000311,
+      "operationsPerSecond": 121708663.05223471,
+      "sink": 513390
+    }
+  },
+  "depths": [
+    {
+      "maxDepth": 6,
+      "internalNodeCount": 330,
+      "leafCount": 647,
+      "insideLeafCount": 220,
+      "boundaryLeafCount": 427,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 57,
+        "6": 561
+      },
+      "cellSizeDegrees": [
+        0.9623955468750003,
+        0.78384542390625
+      ],
+      "childrenJsonBytes": 3535,
+      "classification": {
+        "tp": 62464,
+        "fp": 12892,
+        "fn": 0,
+        "tn": 124644,
+        "precision": 0.8289187324167949,
+        "recall": 1,
+        "falsePositiveRate": 0.06446,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 32.419054999999844,
+        "operationsPerSecond": 15423028.215967504,
+        "sink": 196320
+      }
+    },
+    {
+      "maxDepth": 7,
+      "internalNodeCount": 757,
+      "leafCount": 1427,
+      "insideLeafCount": 527,
+      "boundaryLeafCount": 900,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 57,
+        "6": 134,
+        "7": 1207
+      },
+      "cellSizeDegrees": [
+        0.48119777343750014,
+        0.391922711953125
+      ],
+      "childrenJsonBytes": 8306,
+      "classification": {
+        "tp": 62464,
+        "fp": 6740,
+        "fn": 0,
+        "tn": 130796,
+        "precision": 0.9026067857349286,
+        "recall": 1,
+        "falsePositiveRate": 0.0337,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 34.651676999999836,
+        "operationsPerSecond": 14429316.076102244,
+        "sink": 180423
+      }
+    },
+    {
+      "maxDepth": 8,
+      "internalNodeCount": 1657,
+      "leafCount": 3056,
+      "insideLeafCount": 1180,
+      "boundaryLeafCount": 1876,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 57,
+        "6": 134,
+        "7": 307,
+        "8": 2529
+      },
+      "cellSizeDegrees": [
+        0.24059888671875007,
+        0.1959613559765625
+      ],
+      "childrenJsonBytes": 19034,
+      "classification": {
+        "tp": 62464,
+        "fp": 3340,
+        "fn": 0,
+        "tn": 134196,
+        "precision": 0.9492432070998723,
+        "recall": 1,
+        "falsePositiveRate": 0.0167,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 34.52813700000024,
+        "operationsPerSecond": 14480943.469379669,
+        "sink": 171803
+      }
+    },
+    {
+      "maxDepth": 9,
+      "internalNodeCount": 3533,
+      "leafCount": 6435,
+      "insideLeafCount": 2561,
+      "boundaryLeafCount": 3874,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 57,
+        "6": 134,
+        "7": 307,
+        "8": 653,
+        "9": 5255
+      },
+      "cellSizeDegrees": [
+        0.12029944335937504,
+        0.09798067798828125
+      ],
+      "childrenJsonBytes": 41919,
+      "classification": {
+        "tp": 62464,
+        "fp": 1642,
+        "fn": 0,
+        "tn": 135894,
+        "precision": 0.9743861729011325,
+        "recall": 1,
+        "falsePositiveRate": 0.00821,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 34.79609000000028,
+        "operationsPerSecond": 14369430.588321734,
+        "sink": 167355
+      }
+    },
+    {
+      "maxDepth": 10,
+      "internalNodeCount": 7407,
+      "leafCount": 13738,
+      "insideLeafCount": 5634,
+      "boundaryLeafCount": 8104,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 57,
+        "6": 134,
+        "7": 307,
+        "8": 653,
+        "9": 1381,
+        "10": 11177
+      },
+      "cellSizeDegrees": [
+        0.06014972167968752,
+        0.048990338994140625
+      ],
+      "childrenJsonBytes": 88852,
+      "classification": {
+        "tp": 62464,
+        "fp": 840,
+        "fn": 0,
+        "tn": 136696,
+        "precision": 0.9867306963225073,
+        "recall": 1,
+        "falsePositiveRate": 0.0042,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 35.772861999999805,
+        "operationsPerSecond": 13977075.694978017,
+        "sink": 165158
+      }
+    }
+  ],
+  "builtGrid": {
+    "info": {
+      "version": 1,
+      "type": "china-bbox-grid",
+      "coordinateSystem": "GCJ-02",
+      "bbox": [
+        73.502355,
+        3.39716187,
+        135.09567,
+        53.563269
+      ],
+      "maxDepth": 8,
+      "cellSizeDegrees": [
+        0.24059888671875007,
+        0.1959613559765625
+      ],
+      "internalNodeCount": 1657,
+      "leafCount": 3056,
+      "insideLeafCount": 1180,
+      "boundaryLeafCount": 1876,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 57,
+        "6": 134,
+        "7": 307,
+        "8": 2529
+      },
+      "source": {
+        "name": "DataV GeoAtlas (country 100000.json)",
+        "url": "https://geo.datav.aliyun.com/areas_v3/bound/100000.json",
+        "adcode": 100000,
+        "sha256": "83ac502aeac66a5527607ec844169418505d990f1a2dc33226743643541eed3c"
+      }
+    },
+    "classification": {
+      "tp": 62464,
+      "fp": 3340,
+      "fn": 0,
+      "tn": 134196,
+      "precision": 0.9492432070998723,
+      "recall": 1,
+      "falsePositiveRate": 0.0167,
+      "falseNegativeRate": 0
+    },
+    "speed": {
+      "sampleCount": 500000,
+      "elapsedMs": 31.29782199999954,
+      "operationsPerSecond": 15975552.548033768,
+      "sink": 171803
+    }
+  },
+  "polygonReferenceSpeed": {
+    "sampleCount": 50000,
+    "elapsedMs": 749.6059169999999,
+    "operationsPerSecond": 66701.71468243627,
+    "sink": 22050
+  }
+}

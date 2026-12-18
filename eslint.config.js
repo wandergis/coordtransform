@@ -7,7 +7,7 @@ module.exports = [
   },
   js.configs.recommended,
   {
-    files: ['index.js'],
+    files: ['index.js', 'lib/china-grid.js'],
     languageOptions: {
       ecmaVersion: 2018,
       sourceType: 'script',
@@ -19,7 +19,7 @@ module.exports = [
     }
   },
   {
-    files: ['index.mjs', 'eslint.config.js'],
+    files: ['index.mjs', 'lib/china-grid.mjs', 'eslint.config.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
