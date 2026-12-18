@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="380" viewBox="0 0 720 380" role="img" aria-label="中国矩形边界处的坐标跳变">
+<title>中国矩形边界处的坐标跳变</title>
+<rect x="0" y="0" width="720" height="380" fill="#ffffff" stroke="none" stroke-width="0" rx="0" opacity="1"/>
+<text x="72" y="28" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" fill="#1f2937" text-anchor="start" font-weight="600" opacity="1">中国矩形边界处的坐标跳变</text>
+<text x="72" y="48" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1">边界外按恒等变换处理；边界内按公式偏移，因此存在突变</text>
+<rect x="85" y="196.47738298857047" width="119" height="103.52261701142953" fill="#2563eb" stroke="none" stroke-width="0" rx="3" opacity="1"/>
+<text x="144.5" y="188.47738298857047" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="600" opacity="1">268 m</text>
+<text x="144.5" y="322" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">西边界 73.66°E</text>
+<rect x="230" y="70" width="119" height="230" fill="#2563eb" stroke="none" stroke-width="0" rx="3" opacity="1"/>
+<text x="289.5" y="62" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="600" opacity="1">596 m</text>
+<text x="289.5" y="322" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">东边界 135.05°E</text>
+<rect x="375" y="254.27364650307584" width="119" height="45.72635349692415" fill="#2563eb" stroke="none" stroke-width="0" rx="3" opacity="1"/>
+<text x="434.5" y="246.27364650307584" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="600" opacity="1">118 m</text>
+<text x="434.5" y="322" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">南边界 3.86°N</text>
+<rect x="520" y="87.21983675724192" width="119" height="212.78016324275808" fill="#2563eb" stroke="none" stroke-width="0" rx="3" opacity="1"/>
+<text x="579.5" y="79.21983675724192" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="600" opacity="1">551 m</text>
+<text x="579.5" y="322" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">北边界 53.55°N</text>
+<line x1="72" y1="300" x2="652" y2="300" stroke="#9ca3af" stroke-width="1" stroke-dasharray="" opacity="1"/>
+<text x="72" y="348" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1">跳变 = 边界内 1e-9° 的 GCJ-02 点与边界外同一点的距离</text>
+<text x="72" y="366" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1">该行为来自广泛使用的 GCJ-02 实现；需要边界连续性时应使用行政边界多边形并做过渡处理。</text>
+</svg>

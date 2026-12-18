@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" role="img" aria-label="坐标转换关系">
+<title>坐标转换关系</title>
+<rect x="0" y="0" width="900" height="330" fill="#ffffff" stroke="none" stroke-width="0" rx="0" opacity="1"/>
+<text x="30" y="32" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" fill="#1f2937" text-anchor="start" font-weight="600" opacity="1">坐标转换关系</text>
+<text x="30" y="54" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1">所有接口接收十进制度，返回 [经度, 纬度]</text>
+<rect x="30" y="92" width="200" height="112" fill="#f9fafb" stroke="#2563eb" stroke-width="2" rx="8" opacity="1"/>
+<text x="130" y="134" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" fill="#2563eb" text-anchor="middle" font-weight="700" opacity="1">WGS-84</text>
+<text x="130" y="160" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">GPS / 国际标准</text>
+<rect x="340" y="92" width="200" height="112" fill="#f9fafb" stroke="#ea580c" stroke-width="2" rx="8" opacity="1"/>
+<text x="440" y="134" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" fill="#ea580c" text-anchor="middle" font-weight="700" opacity="1">GCJ-02</text>
+<text x="440" y="160" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">国测局 / 火星坐标</text>
+<rect x="650" y="92" width="200" height="112" fill="#f9fafb" stroke="#059669" stroke-width="2" rx="8" opacity="1"/>
+<text x="750" y="134" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" fill="#059669" text-anchor="middle" font-weight="700" opacity="1">BD-09</text>
+<text x="750" y="160" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">百度坐标</text>
+<defs>
+    <marker id="arrow-2563eb" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker>
+    <marker id="arrow-ea580c" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#ea580c"/></marker>
+  </defs>
+<path d="M 230 148 L 340 148" stroke="#2563eb" stroke-width="2.4" fill="none" marker-end="url(#arrow-2563eb)"/>
+<text x="285" y="136" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="600" opacity="1">wgs84togcj02</text>
+<text x="285" y="168" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">Krasovsky 偏移</text>
+<path d="M 540 148 L 650 148" stroke="#ea580c" stroke-width="2.4" fill="none" marker-end="url(#arrow-ea580c)"/>
+<text x="595" y="136" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="600" opacity="1">gcj02tobd09</text>
+<text x="595" y="168" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="400" opacity="1">极坐标扰动 + 平移</text>
+<path d="M 340 190 L 230 190" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<text x="285" y="208" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="400" opacity="1">gcj02towgs84</text>
+<path d="M 650 190 L 540 190" stroke="#ea580c" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<text x="595" y="208" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#ea580c" text-anchor="middle" font-weight="400" opacity="1">bd09togcj02</text>
+<text x="30" y="282" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1">GCJ-02 公式没有公开的官方规范，也没有闭式逆；本项目保留一步近似，并提供固定点迭代的精确逆。</text>
+<text x="30" y="302" font-family="'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" fill="#6b7280" text-anchor="start" font-weight="400" opacity="1">椭圆参数：a = 6,378,245 m，1/f = 298.3（EPSG:7024）；中国矩形：73.66–135.05°E，3.86–53.55°N。</text>
+</svg>
