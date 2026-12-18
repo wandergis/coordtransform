@@ -46,8 +46,8 @@ original rectangle-based behavior and is preserved for compatibility.
 ## China-range behavior
 
 `out_of_china` and coordinate conversions keep the original legacy rectangle
-(`73.66–135.05°E / 3.86–53.55°N`). The adaptive grid predicate is a separate public API
-provided by `isInChina`, `contains` and `getGridInfo` (and `coordtransform/china`).
+(`73.66–135.05°E / 3.86–53.55°N`). The adaptive grid predicate is a separate public API provided by `isInChina` and
+`contains` (and `coordtransform/china`).
 
 The grid is an outer approximation built from DataV GeoAtlas data plus the nine-dash line
 fill. It has about 80.8% precision and 100% recall against the reference region, and its
@@ -61,8 +61,9 @@ largest boundary cell is about `1.9248° × 1.5677°`. See
   and `gcj02towgs84Exact` (fixed-point iterative inverse).
 - Invalid conversion input returns `[NaN, NaN]`; `isInChina` returns `false` for invalid
   input.
-- `constants.CHINA_BOUNDS` remains the legacy rectangle; the grid bbox is available from
-  `getGridInfo().bbox`.
+- `constants.CHINA_BOUNDS` remains the legacy rectangle.
+- The grid is exposed through `isInChina` and `contains`; it has no metadata helper
+  on the public API.
 
 Reproduce with:
 

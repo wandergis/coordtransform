@@ -72,7 +72,7 @@ coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.9135957
 | 能力     | 接口                                                                                                                                    |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 坐标转换 | `wgs84togcj02`、`gcj02towgs84`、`gcj02towgs84Exact`、`gcj02tobd09`、`bd09togcj02`、`wgs84tobd09`、`bd09towgs84`、`bd09towgs84Iterative` |
-| 中国范围 | `out_of_china`（旧矩形）；`isInChina`、`contains`、`getGridInfo`（自适应网格）                                                          |
+| 中国范围 | `out_of_china`（旧矩形）；`isInChina`、`contains`（自适应网格）                                                                         |
 | 其他     | `constants` 只读常量                                                                                                                    |
 
 ## 中国范围点判定
@@ -84,17 +84,16 @@ coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.9135957
 保留旧矩形行为，和网格判定相互独立。
 
 ```js
-const { isInChina, getGridInfo } = require('coordtransform/china');
+const { isInChina } = require('coordtransform/china');
 
 isInChina(116.404, 39.915); // true，北京
 isInChina(115, 10); // true，九段线范围内海域
 isInChina(139.6917, 35.6895); // false，东京
-getGridInfo().leafCount; // 299
 ```
 
 ## 精度与限制
 
-- **19.84–709.42 m 是 WGS-84 → GCJ-02 的坐标偏移量，不是转换误差**。
+- **WGS-84 → GCJ-02 的 19.84–709.42 m 是非线性加密偏移（GCJ-02 的偏移规则），不是本库的转换误差**。
 - GCJ-02 / BD-09 没有公开的官方算法规范，本库使用社区广泛采用的反推公式；生产环境请用
   权威地图服务或实测控制点交叉验证。
 - `gcj02towgs84` 一步近似平均残差 0.823 m、最大 4.778 m；`gcj02towgs84Exact` 固定点

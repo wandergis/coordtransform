@@ -15,7 +15,6 @@ export const bd09towgs84Iterative = coordtransform.bd09towgs84Iterative;
 export const out_of_china = coordtransform.out_of_china;
 export const isInChina = coordtransform.isInChina;
 export const contains = coordtransform.contains;
-export const getGridInfo = coordtransform.getGridInfo;
 export const constants = coordtransform.constants;
 
 export default coordtransform;

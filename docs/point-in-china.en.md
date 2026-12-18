@@ -36,20 +36,19 @@ Default settings: `maxDepth = 5`, 299 leaf boxes, 136 internal nodes, max cell a
 ## API
 
 ```js
-const { isInChina, contains, getGridInfo } = require('coordtransform/china');
+const { isInChina, contains } = require('coordtransform/china');
 
 isInChina(116.404, 39.915); // true — Beijing
 isInChina(139.6917, 35.6895); // false — Tokyo
 isInChina(115, 10); // true — inside the nine-dash line fill
 contains(115, 10); // true
-getGridInfo().leafCount; // 299
 ```
 
 The grid expects **GCJ-02** coordinates. Convert WGS-84 or BD-09 coordinates first.
 
-The same functions are exposed on the main package (`coordtransform.isInChina`,
-`coordtransform.contains`, `coordtransform.getGridInfo`) and in the browser UMD build
-(`coordtransformChina` when loading `lib/china-grid.js`).
+The same functions are exposed on the main package (`coordtransform.isInChina` and
+`coordtransform.contains`) and in the browser UMD build (`coordtransformChina` when
+loading `lib/china-grid.js`).
 
 ## Accuracy and performance
 

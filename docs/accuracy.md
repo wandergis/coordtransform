@@ -27,7 +27,7 @@ GCJ-02 和 BD-09 没有公开的官方算法规范，本库实现的是社区广
 - 偏移量最小 19.84 m，平均 387.61 m，最大 709.42 m；
 - 与公开资料中“通常偏移 100–700 m”的量级一致；
 - 偏移量不是常数，随经纬度剧烈变化；
-- 这里的 **19.84–709.42 m 是 WGS-84 → GCJ-02 的坐标偏移量，不是转换误差**。正变换与
+- 这里的 **WGS-84 → GCJ-02 的 19.84–709.42 m 是非线性加密偏移（GCJ-02 的偏移规则），不是本库的转换误差**。正变换与
   事实标准公式逐点一致，没有额外近似；相对未公开官方算法的绝对误差无法从本库测得。
 
 椭球常数核对结果：
@@ -129,7 +129,7 @@ GCJ-02 偏移公式、BD-09 转换公式、旧矩形边界和转换路径的行�
 - 非法转换输入统一返回 `[NaN, NaN]`，`isInChina` 对非法输入返回 `false`；
 - 函数名/参数顺序/返回数组结构、UMD 全局 `coordtransform` 与 CommonJS 入口保持兼容；
 - `constants.CHINA_BOUNDS` 仍为旧矩形；
-- 新增 `isInChina`、`contains`、`getGridInfo`，以及 `coordtransform/china` 子路径、ESM 入口和 TypeScript 声明。
+- 新增 `isInChina`、`contains`，以及 `coordtransform/china` 子路径、ESM 入口和 TypeScript 声明。
 
 ## 7. 复现
 

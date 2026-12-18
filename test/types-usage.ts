@@ -11,7 +11,7 @@ import coordtransform, {
   wgs84togcj02,
   type Coordinate
 } from 'coordtransform';
-import chinaGrid, { isInChina, getGridInfo, type ChinaGridInfo } from 'coordtransform/china';
+import chinaGrid, { isInChina } from 'coordtransform/china';
 
 const fromFunction: Coordinate = wgs84togcj02(116.404, '39.915');
 const fromDefault: Coordinate = coordtransform.wgs84togcj02(116.404, 39.915);
@@ -26,7 +26,6 @@ const outside: boolean = out_of_china(0, 0);
 const semiMajor: number = constants.KRASOVSKY_A;
 const inChina: boolean = isInChina(116.404, 39.915);
 const inChinaDefault: boolean = chinaGrid.contains(116.404, '39.915');
-const gridInfo: ChinaGridInfo = getGridInfo();
 
 void [
   fromFunction,
@@ -41,6 +40,5 @@ void [
   outside,
   semiMajor,
   inChina,
-  inChinaDefault,
-  gridInfo
+  inChinaDefault
 ];

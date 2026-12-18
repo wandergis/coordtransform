@@ -24,20 +24,6 @@ function makeRandom(seed) {
   };
 }
 
-test('china grid exposes source, bbox and quadtree metadata', () => {
-  const info = chinaGrid.getGridInfo();
-  assert.equal(info.type, 'china-bbox-grid');
-  assert.equal(info.coordinateSystem, 'GCJ-02');
-  assert.equal(info.maxDepth, 5);
-  assert.equal(info.bbox.length, 4);
-  assert.equal(info.source.adcode, 100000);
-  assert.match(info.source.sha256, /^[0-9a-f]{64}$/);
-  assert.equal(info.leafCount, 299);
-  assert.equal(info.nineDashFill.included, true);
-  assert.equal(info.leafCount, info.insideLeafCount + info.boundaryLeafCount);
-  assert.equal(info.children, undefined);
-});
-
 test('known Chinese cities are inside', () => {
   const points = [
     ['Beijing', 116.404, 39.915],
@@ -114,7 +100,7 @@ test('grid is an outer approximation with no false negatives on a sample', () =>
   const geometry = mergeGeometries([loadCountryGeometry(SOURCE), loadSeaFillGeometry(SEA_FILL)]);
   const polygons = normalizePolygons(geometry);
   const pointInChina = createPointInChina(polygons);
-  const bbox = chinaGrid.getGridInfo().bbox;
+  const bbox = require('../data/china-bbox-grid.json').bbox;
   const random = makeRandom(20261218);
   let falsePositives = 0;
   let falseNegatives = 0;
@@ -137,13 +123,4 @@ test('contains alias and invalid input', () => {
   assert.equal(chinaGrid.isInChina('116.404', '39.915'), true);
   assert.equal(chinaGrid.isInChina(null, null), false);
   assert.equal(chinaGrid.isInChina('', ''), false);
-});
-
-test('generated JSON and embedded UMD grid describe the same build', () => {
-  const json = require('../data/china-bbox-grid.json');
-  const info = chinaGrid.getGridInfo();
-  assert.equal(json.maxDepth, info.maxDepth);
-  assert.equal(json.leafCount, info.leafCount);
-  assert.equal(json.internalNodeCount, info.internalNodeCount);
-  assert.deepEqual(json.bbox, info.bbox);
 });

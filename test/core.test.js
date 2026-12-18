@@ -52,10 +52,6 @@ test('points outside the coarse China box pass through unchanged', () => {
 });
 
 test('grid predicate is exposed alongside the legacy rectangle', () => {
-  const info = coordtransform.getGridInfo();
-  assert.deepEqual(info.bbox, [73.5023, 3.3971, 135.0957, 53.5633]);
-  assert.equal(info.leafCount, 299);
-  assert.equal(info.nineDashFill.included, true);
   assert.equal(coordtransform.isInChina(...BEIJING), true);
   assert.equal(coordtransform.isInChina(115, 10), true);
   assert.equal(coordtransform.isInChina(139.6917, 35.6895), false);

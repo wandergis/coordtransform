@@ -12,36 +12,6 @@ export interface ChinaBounds {
   readonly maxLat: number;
 }
 
-export interface NineDashFillInfo {
-  readonly included: boolean;
-  readonly source: string;
-  readonly url: string;
-  readonly sha256: string;
-  readonly note: string;
-}
-
-export interface ChinaGridInfo {
-  readonly version: number;
-  readonly type: 'china-bbox-grid';
-  readonly coordinateSystem: 'GCJ-02';
-  readonly bbox: [number, number, number, number];
-  readonly maxDepth: number;
-  readonly decimals: number;
-  readonly cellSizeDegrees: [number, number];
-  readonly internalNodeCount: number;
-  readonly leafCount: number;
-  readonly insideLeafCount: number;
-  readonly boundaryLeafCount: number;
-  readonly leafDepthCounts: Record<string, number>;
-  readonly nineDashFill: NineDashFillInfo | null;
-  readonly source: {
-    readonly name: string;
-    readonly url: string;
-    readonly adcode: number;
-    readonly sha256: string;
-  };
-}
-
 export interface Constants {
   readonly PI: number;
   readonly X_PI: number;
@@ -56,7 +26,7 @@ export function bd09togcj02(bdLng: number | string, bdLat: number | string): Coo
 /** Convert GCJ-02 to BD-09. */
 export function gcj02tobd09(lng: number | string, lat: number | string): Coordinate;
 
-/** Convert WGS-84 to GCJ-02. Points outside the adaptive China grid are unchanged. */
+/** Convert WGS-84 to GCJ-02. Points outside the legacy China rectangle are unchanged. */
 export function wgs84togcj02(lng: number | string, lat: number | string): Coordinate;
 
 /**
@@ -101,9 +71,6 @@ export function isInChina(lng: number | string, lat: number | string): boolean;
 /** Alias of isInChina. */
 export function contains(lng: number | string, lat: number | string): boolean;
 
-/** Adaptive China grid metadata. */
-export function getGridInfo(): ChinaGridInfo;
-
 export const constants: Constants;
 
 declare const coordtransform: {
@@ -118,7 +85,6 @@ declare const coordtransform: {
   out_of_china: typeof out_of_china;
   isInChina: typeof isInChina;
   contains: typeof contains;
-  getGridInfo: typeof getGridInfo;
   constants: Constants;
 };
 

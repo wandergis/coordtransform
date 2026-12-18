@@ -229,34 +229,6 @@
   }
 
   /**
-   * Grid metadata (bbox, depth, leaf counts, source and checksum).
-   * @returns {object}
-   */
-  function getGridInfo() {
-    return {
-      version: CHINA_GRID.version,
-      type: CHINA_GRID.type,
-      coordinateSystem: CHINA_GRID.coordinateSystem,
-      bbox: CHINA_GRID.bbox.slice(),
-      maxDepth: CHINA_GRID.maxDepth,
-      decimals: CHINA_GRID.decimals,
-      cellSizeDegrees: CHINA_GRID.cellSizeDegrees.slice(),
-      internalNodeCount: CHINA_GRID.internalNodeCount,
-      leafCount: CHINA_GRID.leafCount,
-      insideLeafCount: CHINA_GRID.insideLeafCount,
-      boundaryLeafCount: CHINA_GRID.boundaryLeafCount,
-      leafDepthCounts: Object.assign({}, CHINA_GRID.leafDepthCounts),
-      nineDashFill: CHINA_GRID.nineDashFill ? Object.assign({}, CHINA_GRID.nineDashFill) : null,
-      source: {
-        name: CHINA_GRID.source.name,
-        url: CHINA_GRID.source.url,
-        adcode: CHINA_GRID.source.adcode,
-        sha256: CHINA_GRID.source.sha256
-      }
-    };
-  }
-
-  /**
    * Convert WGS-84 to GCJ-02.
    * The ellipsoid metres-to-degrees conversion uses the meridional radius of
    * curvature M and the prime-vertical radius N; see docs/parameters.md.
@@ -414,7 +386,6 @@
     out_of_china: out_of_china,
     isInChina: isInChina,
     contains: isInChina,
-    getGridInfo: getGridInfo,
     constants: Object.freeze({
       PI: PI,
       X_PI: X_PI,

@@ -18,7 +18,6 @@ test('browser UMD global exposes conversion and grid APIs', () => {
   assert.equal(ct.isInChina(115, 10), true);
   assert.equal(ct.isInChina(139.6917, 35.6895), false);
   assert.equal(ct.out_of_china(0, 0), true);
-  assert.equal(ct.getGridInfo().leafCount, 299);
   const gcj = ct['wgs84' + 'togcj02'](116.404, 39.915);
   assert.equal(gcj[0], 116.41024449916938);
   assert.equal(gcj[1], 39.91640428150164);
@@ -32,5 +31,4 @@ test('browser UMD global for the china subpath is standalone', () => {
 
   assert.equal(china.isInChina(116.404, 39.915), true);
   assert.equal(china.isInChina(139.6917, 35.6895), false);
-  assert.equal(china.getGridInfo().leafCount, 299);
 });

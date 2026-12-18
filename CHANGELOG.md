@@ -12,7 +12,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Optional `coordtransform/china` subpath and main-package helpers for fast point-in-China
-  checks: `isInChina`, `contains`, `getGridInfo`; the legacy `out_of_china` rectangle and
+  checks: `isInChina` and `contains`; the legacy `out_of_china` rectangle and
   coordinate-conversion behavior stay unchanged.
 - Adaptive bbox quadtree built from DataV GeoAtlas `100000.json` plus a derived South
   China Sea nine-dash fill; 5 levels, 299 leaf boxes, embedded UMD data, ESM entry and

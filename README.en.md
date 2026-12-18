@@ -73,7 +73,7 @@ coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.9135957
 | Capability            | API                                                                                                                                     |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Coordinate conversion | `wgs84togcj02`, `gcj02towgs84`, `gcj02towgs84Exact`, `gcj02tobd09`, `bd09togcj02`, `wgs84tobd09`, `bd09towgs84`, `bd09towgs84Iterative` |
-| China range           | `out_of_china` (legacy rectangle); `isInChina`, `contains`, `getGridInfo` (adaptive grid)                                               |
+| China range           | `out_of_china` (legacy rectangle); `isInChina`, `contains` (adaptive grid)                                                              |
 | Other                 | `constants` read-only values                                                                                                            |
 
 ## Point-in-China check
@@ -86,18 +86,17 @@ approximation: near the boundary it can accept points up to one cell outside. `o
 keeps the legacy rectangle behavior and is independent from the grid.
 
 ```js
-const { isInChina, getGridInfo } = require('coordtransform/china');
+const { isInChina } = require('coordtransform/china');
 
 isInChina(116.404, 39.915); // true — Beijing
 isInChina(115, 10); // true — inside the nine-dash line fill
 isInChina(139.6917, 35.6895); // false — Tokyo
-getGridInfo().leafCount; // 299
 ```
 
 ## Accuracy and limitations
 
-- The **19.84–709.42 m value is the intended WGS-84 → GCJ-02 coordinate offset, not a
-  conversion error**.
+- The **WGS-84 → GCJ-02 offset of 19.84–709.42 m is a nonlinear encryption offset
+  (the GCJ-02 obfuscation rule), not a conversion error in this library**.
 - GCJ-02 and BD-09 have no public official algorithm specification; this library uses the
   widely used de facto reverse-engineered formula. Validate against authoritative map
   services or surveyed control points for production-critical work.
