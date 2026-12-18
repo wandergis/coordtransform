@@ -17,6 +17,8 @@ const coordtransform = require('../index.js');
 const {
   buildChinaGrid,
   loadCountryGeometry,
+  loadSeaFillGeometry,
+  mergeGeometries,
   normalizePolygons,
   createPointInChina
 } = require('./build-china-grid.js');
@@ -24,6 +26,7 @@ const chinaGrid = require('../lib/china-grid.js');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCE = path.join(ROOT, 'data', 'source', 'datav-100000.json');
+const SEA_FILL = path.join(ROOT, 'data', 'source', 'south-china-sea-fill.geojson');
 const OUTPUT_JSON = path.join(ROOT, 'docs', 'data', 'china-grid-benchmark.json');
 const OUTPUT_SVG = path.join(ROOT, 'docs', 'assets', 'china-bbox-grid.svg');
 const SAMPLE_COUNT = 200000;
@@ -205,14 +208,16 @@ function renderSvg(grid, geometry, leaves) {
     `<text x="${left + 212}" y="${legendY}" font-family="sans-serif" font-size="11" fill="#374151">边界格（depth = ${grid.maxDepth}）</text>`
   );
   body.push(
-    `<text x="${left}" y="${height - 18}" font-family="'Noto Sans SC','PingFang SC',sans-serif" font-size="11" fill="#6b7280">数据：DataV GeoAtlas 100000.json（GCJ-02）；网格深度 ${grid.maxDepth}；最大单元约 ${grid.cellSizeDegrees[0].toFixed(3)}° × ${grid.cellSizeDegrees[1].toFixed(3)}°。</text>`
+    `<text x="${left}" y="${height - 18}" font-family="'Noto Sans SC','PingFang SC',sans-serif" font-size="11" fill="#6b7280">数据：DataV GeoAtlas 100000.json + 九段线范围填充（GCJ-02）；网格深度 ${grid.maxDepth}；最大单元约 ${grid.cellSizeDegrees[0].toFixed(3)}° × ${grid.cellSizeDegrees[1].toFixed(3)}°。</text>`
   );
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="中国范围自适应 bbox 网格"><title>中国范围自适应 bbox 网格</title>${body.join('\n')}</svg>\n`;
 }
 
 function main() {
-  const geometry = loadCountryGeometry(SOURCE);
+  const countryGeometry = loadCountryGeometry(SOURCE);
+  const seaFillGeometry = loadSeaFillGeometry(SEA_FILL);
+  const geometry = mergeGeometries([countryGeometry, seaFillGeometry]);
   const polygons = normalizePolygons(geometry);
   const pointInChina = createPointInChina(polygons);
   const bbox = [
@@ -271,6 +276,28 @@ function main() {
     speedPoints.slice(0, Math.min(50000, speedPoints.length))
   );
 
+  const fillPolygons = normalizePolygons(seaFillGeometry);
+  const pointInSeaFill = createPointInChina(fillPolygons);
+  const fillBbox = fillPolygons.reduce(
+    (acc, polygon) => [
+      Math.min(acc[0], polygon.bbox[0]),
+      Math.min(acc[1], polygon.bbox[1]),
+      Math.max(acc[2], polygon.bbox[2]),
+      Math.max(acc[3], polygon.bbox[3])
+    ],
+    [Infinity, Infinity, -Infinity, -Infinity]
+  );
+  const coverageRandom = makeRandom(777);
+  let nineDashSampleCount = 0;
+  let nineDashMissed = 0;
+  while (nineDashSampleCount < 10000) {
+    const lng = fillBbox[0] + coverageRandom() * (fillBbox[2] - fillBbox[0]);
+    const lat = fillBbox[1] + coverageRandom() * (fillBbox[3] - fillBbox[1]);
+    if (!pointInSeaFill(lng, lat)) continue;
+    nineDashSampleCount += 1;
+    if (!chinaGrid.isInChina(lng, lat)) nineDashMissed += 1;
+  }
+
   const output = {
     generatedAt: new Date().toISOString(),
     runtime: {
@@ -280,12 +307,19 @@ function main() {
       cpu: os.cpus()[0] ? os.cpus()[0].model : 'unknown'
     },
     source: {
-      name: 'DataV GeoAtlas 100000.json',
+      name: 'DataV GeoAtlas 100000.json + nine-dash fill',
       url: 'https://geo.datav.aliyun.com/areas_v3/bound/100000.json',
       coordinateSystem: 'GCJ-02',
-      polygonCount: polygons.length
+      polygonCount: polygons.length,
+      nineDashFill: true
     },
-    reference: 'Even-odd point-in-polygon over DataV country MultiPolygon.',
+    reference:
+      'Even-odd point-in-polygon over DataV country MultiPolygon plus the derived nine-dash interior fill polygon.',
+    nineDashCoverage: {
+      sampleCount: nineDashSampleCount,
+      missed: nineDashMissed,
+      coverage: (nineDashSampleCount - nineDashMissed) / nineDashSampleCount
+    },
     sampleCount: SAMPLE_COUNT,
     speedSampleCount: SPEED_COUNT,
     truthInsideCount: truth.filter(Boolean).length,
@@ -306,7 +340,10 @@ function main() {
   fs.mkdirSync(path.dirname(OUTPUT_SVG), { recursive: true });
   fs.writeFileSync(OUTPUT_JSON, `${JSON.stringify(output, null, 2)}\n`);
 
-  const builtGrid = buildChinaGrid(geometry, { maxDepth: builtInfo.maxDepth });
+  const builtGrid = buildChinaGrid(geometry, {
+    maxDepth: builtInfo.maxDepth,
+    nineDashFill: builtInfo.nineDashFill
+  });
   const leaves = collectLeaves(builtGrid);
   fs.writeFileSync(OUTPUT_SVG, renderSvg(builtGrid, geometry, leaves));
 

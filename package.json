@@ -25,7 +25,7 @@
     "index.mjs",
     "index.d.ts",
     "lib/",
-    "data/china-bbox-grid.json",
+    "data/",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
@@ -34,6 +34,7 @@
     "docs/parameters.md",
     "docs/accuracy.md",
     "docs/degenerate-grid.md",
+    "docs/point-in-china.md",
     "docs/assets/",
     "docs/data/",
     "examples/",
@@ -52,7 +53,8 @@
     "benchmark:grid": "node --expose-gc scripts/benchmark-grid.js",
     "benchmark:china-grid": "node scripts/benchmark-china-grid.js",
     "docs:assets": "node scripts/generate-doc-assets.js",
-    "prepublishOnly": "npm run lint && npm run test && npm run test:types"
+    "prepublishOnly": "npm run lint && npm run test && npm run test:types",
+    "build:china-sea-fill": "node scripts/build-south-china-sea-fill.js"
   },
   "repository": {
     "type": "git",

@@ -136,7 +136,7 @@ TypeScript 声明在 [`index.d.ts`](index.d.ts)，支持默认导入、命名导
 
 ## 中国范围点判定（可选子模块）
 
-`coordtransform/china` 使用 DataV GeoAtlas 中国边界（GCJ-02）生成多尺度 bbox 四叉树，
+`coordtransform/china` 使用 DataV GeoAtlas 中国边界（GCJ-02）并合并九段线范围填充，生成多尺度 bbox 四叉树，
 用于快速判断一个点是否在中国范围内。它和主包的 GCJ-02 坐标偏移计算相互独立。
 
 ```js
@@ -144,21 +144,23 @@ const { isInChina, getGridInfo } = require('coordtransform/china');
 
 isInChina(116.404, 39.915); // true
 isInChina(139.6917, 35.6895); // false
+isInChina(115, 10); // true（九段线范围内海域）
 getGridInfo(); // bbox、深度、叶子数、数据来源和 SHA-256
 ```
 
-默认 `maxDepth = 5`：内部区域保留大 bbox，边界按需细分到约 1.92° × 1.57°；共 280 个叶子 bbox，
-内嵌数据约 4 KB。与当前 `out_of_china` 矩形相比（在 DataV 边界 bbox 内采样 200,000 点）：
+默认 `maxDepth = 5`：内部区域保留大 bbox，边界按需细分到约 1.92° × 1.57°；共 299 个叶子 bbox，
+内嵌数据约 4.7 KB。与当前 `out_of_china` 矩形相比（以 DataV 边界 + 九段线范围填充为真值，
+在边界 bbox 内采样 200,000 点）：
 
 | 方案                             | 精确率 |  召回率 |          吞吐 |
 | -------------------------------- | -----: | ------: | ------------: |
-| 当前矩形 `out_of_china`          |  31.6% | 99.997% |  1.07 亿次/秒 |
-| 自适应 bbox 网格 depth=5（默认） |  72.8% |    100% | 1,568 万次/秒 |
-| 自适应 bbox 网格 depth=6（可选） |  82.9% |    100% | 1,504 万次/秒 |
-| DataV 多边形直接点包含           |   100% |    100% |   6.5 万次/秒 |
+| 当前矩形 `out_of_china`          |  36.7% | 99.988% |  1.22 亿次/秒 |
+| 自适应 bbox 网格 depth=5（默认） |  80.8% |    100% | 1,599 万次/秒 |
+| 自适应 bbox 网格 depth=6（可选） |  87.7% |    100% | 1,500 万次/秒 |
+| DataV 多边形直接点包含           |   100% |    100% |   6.6 万次/秒 |
 
-详细的数据来源、划分方式、各深度对比和限制见
-[`docs/point-in-china.md`](docs/point-in-china.md)。
+九段线内部 10,000 个随机采样点全部命中，未发现空洞或漏填。详细的数据来源、划分方式、
+各深度对比和限制见 [`docs/point-in-china.md`](docs/point-in-china.md)。
 
 ## 中国境内“退化网格”方案评估
 

@@ -10,6 +10,14 @@ export interface ChinaGridSource {
   readonly sha256: string;
 }
 
+export interface NineDashFillInfo {
+  readonly included: boolean;
+  readonly source: string;
+  readonly url: string;
+  readonly sha256: string;
+  readonly note: string;
+}
+
 export interface ChinaGridInfo {
   readonly version: number;
   readonly type: 'china-bbox-grid';
@@ -22,6 +30,7 @@ export interface ChinaGridInfo {
   readonly insideLeafCount: number;
   readonly boundaryLeafCount: number;
   readonly leafDepthCounts: Record<string, number>;
+  readonly nineDashFill: NineDashFillInfo | null;
   readonly source: ChinaGridSource;
 }
 

@@ -11,7 +11,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Optional `coordtransform/china` subpath: adaptive bbox quadtree for point-in-China
   tests, generated from a DataV GeoAtlas `100000.json` country boundary snapshot.
-  Default `maxDepth = 5`, 280 leaf bboxes, embedded UMD data, ESM entry and TypeScript
+  Default `maxDepth = 5`, 299 leaf bboxes, embedded UMD data, ESM entry and TypeScript
   declarations.
 - `scripts/build-china-grid.js` to rebuild the grid from a DataV snapshot with
   configurable `--max-depth`.
@@ -19,7 +19,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   direct point-in-polygon over the DataV boundary.
 - Docs `docs/point-in-china.md`, generated SVG `docs/assets/china-bbox-grid.svg` and
   benchmark data `docs/data/china-grid-benchmark.json`.
-- DataV source snapshot under `data/source/` with SHA-256 checksum.
+- Derived South China Sea fill polygon (`data/source/south-china-sea-fill.geojson`) built
+  from DataV `100000_JD` nine-dash dashes and a simplified northern coastline; merged into
+  the grid so the nine-dash interior is filled continuously.
+- `scripts/build-south-china-sea-fill.js` to regenerate the fill polygon.
+- Nine-dash coverage verification (10,000 sampled interior points, 0 missed).
+- DataV source snapshots under `data/source/` with SHA-256 checksums.
 
 ## [2.2.0] - 2026-12-18
 

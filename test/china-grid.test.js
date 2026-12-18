@@ -5,11 +5,16 @@ const assert = require('node:assert/strict');
 const chinaGrid = require('../lib/china-grid.js');
 const {
   loadCountryGeometry,
+  loadSeaFillGeometry,
+  mergeGeometries,
   normalizePolygons,
   createPointInChina
 } = require('../scripts/build-china-grid.js');
 
-const SOURCE = require('node:path').join(__dirname, '..', 'data', 'source', 'datav-100000.json');
+const path = require('node:path');
+const DATA_DIR = path.join(__dirname, '..', 'data', 'source');
+const SOURCE = path.join(DATA_DIR, 'datav-100000.json');
+const SEA_FILL = path.join(DATA_DIR, 'south-china-sea-fill.geojson');
 
 function makeRandom(seed) {
   let state = seed >>> 0;
@@ -27,7 +32,8 @@ test('china grid exposes source, bbox and quadtree metadata', () => {
   assert.equal(info.bbox.length, 4);
   assert.equal(info.source.adcode, 100000);
   assert.match(info.source.sha256, /^[0-9a-f]{64}$/);
-  assert.equal(info.leafCount, 280);
+  assert.equal(info.leafCount, 299);
+  assert.equal(info.nineDashFill.included, true);
   assert.equal(info.leafCount, info.insideLeafCount + info.boundaryLeafCount);
   assert.equal(info.children, undefined);
 });
@@ -69,8 +75,43 @@ test('known foreign cities and ocean points are outside', () => {
   }
 });
 
+test('nine-dash line fill covers the South China Sea interior without gaps', () => {
+  const fillGeometry = loadSeaFillGeometry(SEA_FILL);
+  const fillPolygons = normalizePolygons(fillGeometry);
+  const pointInFill = createPointInChina(fillPolygons);
+  const random = makeRandom(777);
+  let sampled = 0;
+  for (let i = 0; i < 200000 && sampled < 3000; i += 1) {
+    const lng = 108 + random() * (122.5 - 108);
+    const lat = 3.5 + random() * (20 - 3.5);
+    if (!pointInFill(lng, lat)) continue;
+    sampled += 1;
+    assert.equal(chinaGrid.isInChina(lng, lat), true, `${lng},${lat}`);
+  }
+  assert.equal(sampled, 3000);
+
+  let latticeCount = 0;
+  for (let lng = 108; lng <= 122.5; lng += 0.25) {
+    for (let lat = 3.5; lat <= 20; lat += 0.25) {
+      if (!pointInFill(lng, lat)) continue;
+      latticeCount += 1;
+      assert.equal(chinaGrid.isInChina(lng, lat), true, `lattice ${lng},${lat}`);
+    }
+  }
+  assert.ok(latticeCount > 1000);
+
+  for (const point of [
+    [115, 10],
+    [115, 15],
+    [117, 10],
+    [118, 20]
+  ]) {
+    assert.equal(chinaGrid.isInChina(point[0], point[1]), true, `sea ${point}`);
+  }
+});
+
 test('grid is an outer approximation with no false negatives on a sample', () => {
-  const geometry = loadCountryGeometry(SOURCE);
+  const geometry = mergeGeometries([loadCountryGeometry(SOURCE), loadSeaFillGeometry(SEA_FILL)]);
   const polygons = normalizePolygons(geometry);
   const pointInChina = createPointInChina(polygons);
   const bbox = chinaGrid.getGridInfo().bbox;
