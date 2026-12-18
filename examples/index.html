@@ -378,10 +378,17 @@
         box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
       }
 
-      .field-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+      .coordinate-field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .field-hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10.5px;
+        line-height: 1.4;
       }
 
       .field {
@@ -783,15 +790,22 @@
               </button>
             </div>
 
-            <div class="field-row">
-              <label class="field">
-                经度 lng
-                <input id="lngInput" type="number" step="any" inputmode="decimal" value="116.404" />
+            <div class="coordinate-field">
+              <label class="field" for="coordInput">
+                坐标（经度, 纬度）
+                <input
+                  id="coordInput"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="116.404, 39.915"
+                  placeholder="例如 116.404, 39.915 或 [116.404, 39.915]"
+                />
               </label>
-              <label class="field">
-                纬度 lat
-                <input id="latInput" type="number" step="any" inputmode="decimal" value="39.915" />
-              </label>
+              <p class="field-hint">
+                支持逗号、空格、方括号、lng/lat 或 经度/纬度 标签；也可直接点击地图拾取
+              </p>
             </div>
 
             <div class="convert-row">
@@ -1042,8 +1056,7 @@
           el.classList.add('visible');
         }
 
-        var lngInput = document.getElementById('lngInput');
-        var latInput = document.getElementById('latInput');
+        var coordInput = document.getElementById('coordInput');
         var statusLine = document.getElementById('statusLine');
         var mapMeta = document.getElementById('mapMeta');
         var basemapNote = document.getElementById('basemapNote');
@@ -1097,11 +1110,63 @@
           });
         }
 
+        function formatInputValue(point) {
+          return Number(point[0].toFixed(6)) + ', ' + Number(point[1].toFixed(6));
+        }
+
         function updateInputsForSource() {
           var point = state.sourceSystem === 'GCJ-02' ? state.gcj : state.wgs;
           if (!point) return;
-          lngInput.value = point[0].toFixed(6);
-          latInput.value = point[1].toFixed(6);
+          coordInput.value = formatInputValue(point);
+        }
+
+        function parseCoordinateText(text) {
+          var raw = String(text || '').trim();
+          if (!raw) throw new Error('请输入经度和纬度');
+          var normalized = raw
+            .replace(/[，、；;]/g, ',')
+            .replace(/[（]/g, '(')
+            .replace(/[）]/g, ')');
+          var lngLabeled = normalized.match(
+            /(?:lng|lon|longitude|经度)\s*[:=]?\s*([-+]?\d+(?:\.\d+)?)[^\d+-]+(?:lat|latitude|纬度)\s*[:=]?\s*([-+]?\d+(?:\.\d+)?)/i
+          );
+          if (lngLabeled) {
+            return finishParsedPair(Number(lngLabeled[1]), Number(lngLabeled[2]));
+          }
+          var latLabeled = normalized.match(
+            /(?:lat|latitude|纬度)\s*[:=]?\s*([-+]?\d+(?:\.\d+)?)[^\d+-]+(?:lng|lon|longitude|经度)\s*[:=]?\s*([-+]?\d+(?:\.\d+)?)/i
+          );
+          if (latLabeled) {
+            return finishParsedPair(Number(latLabeled[2]), Number(latLabeled[1]));
+          }
+          var cleaned = normalized.replace(/^[\s\[\](){}"']+|[\s\[\](){}"']+$/g, '').trim();
+          var parts = cleaned.split(/[\s,]+/).filter(function (item) {
+            return item !== '';
+          });
+          if (parts.length !== 2) {
+            throw new Error('请粘贴一组经纬度，例如 116.404, 39.915');
+          }
+          var first = Number(parts[0]);
+          var second = Number(parts[1]);
+          return finishParsedPair(first, second);
+        }
+
+        function finishParsedPair(first, second) {
+          if (!isFinite(first) || !isFinite(second)) {
+            throw new Error('坐标中包含无法识别的数字');
+          }
+          var lng = first;
+          var lat = second;
+          var swapped = false;
+          if (Math.abs(first) <= 90 && Math.abs(second) > 90 && Math.abs(second) <= 180) {
+            lng = second;
+            lat = first;
+            swapped = true;
+          }
+          if (lng < -180 || lng > 180 || lat < -90 || lat > 90) {
+            throw new Error('经度需在 -180~180，纬度需在 -90~90 之间');
+          }
+          return { lng: lng, lat: lat, swapped: swapped };
         }
 
         function renderResults() {
@@ -1128,36 +1193,51 @@
           }
         }
 
-        function pickFromInput() {
-          var rawLng = lngInput.value.trim();
-          var rawLat = latInput.value.trim();
-          var lng = Number(rawLng);
-          var lat = Number(rawLat);
-          if (rawLng === '' || rawLat === '' || !isFinite(lng) || !isFinite(lat)) {
-            statusLine.className = 'status-line error';
-            statusLine.textContent = '请输入有效的数字经度和纬度。';
-            return;
-          }
+        function applyInputPoint(parsed, fromPaste) {
+          var lng = parsed.lng;
+          var lat = parsed.lat;
+          coordInput.value = formatInputValue([lng, lat]);
           if (state.sourceSystem === 'GCJ-02') {
             var wgs = ct.gcj02towgs84(lng, lat);
             state.wgs = wgs;
             state.gcj = [lng, lat];
-            updateInputsForSource();
-            renderResults();
-            updateMarker();
-            centerOnWgs(wgs);
-            statusLine.className = 'status-line';
-            statusLine.textContent = '已转换并定位 GCJ-02 输入点。';
           } else {
-            var nextWgs = [lng, lat];
-            state.gcj = ct.wgs84togcj02(nextWgs[0], nextWgs[1]);
-            state.wgs = nextWgs;
-            updateInputsForSource();
-            renderResults();
-            updateMarker();
-            centerOnWgs(nextWgs);
-            statusLine.className = 'status-line';
-            statusLine.textContent = '已转换并定位 WGS-84 输入点。';
+            state.wgs = [lng, lat];
+            state.gcj = ct.wgs84togcj02(lng, lat);
+          }
+          updateInputsForSource();
+          renderResults();
+          updateMarker();
+          centerOnWgs(state.wgs);
+          statusLine.className = 'status-line';
+          statusLine.textContent =
+            (fromPaste ? '已识别粘贴的坐标' : '已转换并定位') +
+            (parsed.swapped ? '（检测到经度/纬度顺序，已自动交换）' : '') +
+            '：' +
+            state.sourceSystem +
+            '。';
+        }
+
+        function pickFromInput() {
+          try {
+            var parsed = parseCoordinateText(coordInput.value);
+            applyInputPoint(parsed, false);
+          } catch (error) {
+            statusLine.className = 'status-line error';
+            statusLine.textContent = error.message;
+          }
+        }
+
+        function handlePasteInput(event) {
+          var text = event.clipboardData ? event.clipboardData.getData('text') : '';
+          if (!text) return;
+          try {
+            var parsed = parseCoordinateText(text);
+            event.preventDefault();
+            applyInputPoint(parsed, true);
+          } catch (error) {
+            statusLine.className = 'status-line error';
+            statusLine.textContent = error.message;
           }
         }
 
@@ -2084,12 +2164,10 @@
             });
           });
           document.getElementById('convertButton').addEventListener('click', pickFromInput);
-          lngInput.addEventListener('keydown', function (event) {
+          coordInput.addEventListener('keydown', function (event) {
             if (event.key === 'Enter') pickFromInput();
           });
-          latInput.addEventListener('keydown', function (event) {
-            if (event.key === 'Enter') pickFromInput();
-          });
+          coordInput.addEventListener('paste', handlePasteInput);
           document.querySelectorAll('[data-copy]').forEach(function (button) {
             button.addEventListener('click', function () {
               var key = button.getAttribute('data-copy');
