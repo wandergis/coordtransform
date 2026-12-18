@@ -39,10 +39,10 @@ const bd = coordtransform.gcj02tobd09(116.404, 39.915);
 ESM:
 
 ```js
-import coordtransform, { wgs84togcj02, gcj02towgs84Exact } from 'coordtransform';
+import coordtransform, { wgs84togcj02, gcj02towgs84 } from 'coordtransform';
 
 const gcj = wgs84togcj02(116.404, 39.915);
-const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
+const wgs = gcj02towgs84(gcj[0], gcj[1]);
 ```
 
 Browser:
@@ -51,7 +51,7 @@ Browser:
 <script src="index.js"></script>
 <script>
   const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
-  const wgs = coordtransform.gcj02towgs84Exact(gcj[0], gcj[1]);
+  const wgs = coordtransform.gcj02towgs84(gcj[0], gcj[1]);
 </script>
 ```
 
