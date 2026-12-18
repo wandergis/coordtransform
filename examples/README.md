@@ -30,12 +30,12 @@ http://localhost:8080/examples/index.html
 
 ### 底图与网络说明
 
-| 底图        | 坐标系 | 瓦片地址/样式                                  | 说明                     |
-| ----------- | ------ | ---------------------------------------------- | ------------------------ |
-| 高德矢量    | GCJ-02 | `webrd0{1-4}.is.autonavi.com`                  | 演示用公开瓦片           |
-| 高德卫星    | GCJ-02 | `webst0{1-4}.is.autonavi.com`                  | 演示用公开影像瓦片       |
-| OpenFreeMap | WGS-84 | `https://tiles.openfreemap.org/styles/liberty` | 无需密钥                 |
-| Google 地图 | WGS-84 | `mt{0-3}.google.com/vt`                        | 部分网络环境可能无法访问 |
+| 底图        | 坐标系 | 瓦片地址/样式                                            | 说明                     |
+| ----------- | ------ | -------------------------------------------------------- | ------------------------ |
+| 高德矢量    | GCJ-02 | `webrd0{1-4}.is.autonavi.com`                            | 演示用公开瓦片           |
+| 高德卫星    | GCJ-02 | `webst0{1-4}.is.autonavi.com`                            | 演示用公开影像瓦片       |
+| OpenFreeMap | WGS-84 | `https://tiles.openfreemap.org/styles/liberty`           | 无需密钥                 |
+| Google 地图 | WGS-84 | `mt{0-3}.google.com/vt`（`scale=2` 返回 512px 高清瓦片） | 部分网络环境可能无法访问 |
 
 高德与 Google 瓦片只用于演示。生产环境请使用对应厂商的官方 SDK、授权和密钥，并遵守服务条款。
 

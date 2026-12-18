@@ -681,6 +681,7 @@
               basemap: {
                 type: 'raster',
                 tiles: tiles,
+                // CSS tile size stays 256; high-DPI providers return 512px images for the same tile.
                 tileSize: 256,
                 attribution: attribution,
                 maxzoom: maxzoom || 18
@@ -739,10 +740,10 @@
             note: '当前：<strong>Google 地图</strong>，瓦片按 WGS-84 处理；部分地区可能无法访问。',
             style: rasterStyle(
               [
-                'https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                'https://mt2.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-                'https://mt3.google.com/vt/lyrs=m&x={x}&y={y}&z={z}'
+                'https://mt0.google.com/vt/lyrs=m&scale=2&x={x}&y={y}&z={z}',
+                'https://mt1.google.com/vt/lyrs=m&scale=2&x={x}&y={y}&z={z}',
+                'https://mt2.google.com/vt/lyrs=m&scale=2&x={x}&y={y}&z={z}',
+                'https://mt3.google.com/vt/lyrs=m&scale=2&x={x}&y={y}&z={z}'
               ],
               '© Google',
               19
