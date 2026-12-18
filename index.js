@@ -10,7 +10,7 @@
  * constants, their sources and the known limitations.
  *
  * Created by Wandergis on 2015-07-08.
- * Updated for the 3.0.0 release: public adaptive China grid predicate.
+ * Updated for the 2.2.0 release: public adaptive China grid predicate.
  */
 (function (root, factory) {
   if (typeof define === 'function' && define.amd) {
@@ -78,11 +78,11 @@
    * @returns {number}
    */
   function toNumber(value) {
-    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value === 'number') return isFinite(value) ? value : NaN;
     if (typeof value === 'string') {
       if (value.trim() === '') return NaN;
       var parsed = Number(value);
-      return Number.isFinite(parsed) ? parsed : NaN;
+      return isFinite(parsed) ? parsed : NaN;
     }
     return NaN;
   }
@@ -90,6 +90,11 @@
   /** Return the canonical invalid coordinate pair. */
   function invalidCoordinate() {
     return [NaN, NaN];
+  }
+
+  /** ES5-safe NaN check. */
+  function isNaNValue(value) {
+    return value !== value;
   }
 
   // ---------------------------------------------------------------------------
@@ -106,7 +111,7 @@
   function bd09togcj02(bdLng, bdLat) {
     var lng = toNumber(bdLng);
     var lat = toNumber(bdLat);
-    if (Number.isNaN(lng) || Number.isNaN(lat)) return invalidCoordinate();
+    if (isNaNValue(lng) || isNaNValue(lat)) return invalidCoordinate();
     var x = lng - 0.0065;
     var y = lat - 0.006;
     var z = Math.sqrt(x * x + y * y) - 0.00002 * Math.sin(y * X_PI);
@@ -125,7 +130,7 @@
   function gcj02tobd09(lng, lat) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
-    if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
+    if (isNaNValue(gcjLng) || isNaNValue(gcjLat)) return invalidCoordinate();
     var z = Math.sqrt(gcjLng * gcjLng + gcjLat * gcjLat) + 0.00002 * Math.sin(gcjLat * X_PI);
     var theta = Math.atan2(gcjLat, gcjLng) + 0.000003 * Math.cos(gcjLng * X_PI);
     var bdLng = z * Math.cos(theta) + 0.0065;
@@ -182,7 +187,7 @@
   function isInChina(lng, lat) {
     var x = toNumber(lng);
     var y = toNumber(lat);
-    if (Number.isNaN(x) || Number.isNaN(y)) return false;
+    if (isNaNValue(x) || isNaNValue(y)) return false;
     var b = CHINA_GRID.bbox;
     if (!(x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) return false;
     var minX = b[0];
@@ -239,7 +244,7 @@
   function wgs84togcj02(lng, lat) {
     var wgsLng = toNumber(lng);
     var wgsLat = toNumber(lat);
-    if (Number.isNaN(wgsLng) || Number.isNaN(wgsLat)) return invalidCoordinate();
+    if (isNaNValue(wgsLng) || isNaNValue(wgsLat)) return invalidCoordinate();
     if (out_of_china(wgsLng, wgsLat)) {
       return [wgsLng, wgsLat];
     }
@@ -269,7 +274,7 @@
   function gcj02towgs84(lng, lat) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
-    if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
+    if (isNaNValue(gcjLng) || isNaNValue(gcjLat)) return invalidCoordinate();
     if (out_of_china(gcjLng, gcjLat)) {
       return [gcjLng, gcjLat];
     }
@@ -301,7 +306,7 @@
   function gcj02towgs84Exact(lng, lat, maxIterations, tolerance) {
     var gcjLng = toNumber(lng);
     var gcjLat = toNumber(lat);
-    if (Number.isNaN(gcjLng) || Number.isNaN(gcjLat)) return invalidCoordinate();
+    if (isNaNValue(gcjLng) || isNaNValue(gcjLat)) return invalidCoordinate();
     if (out_of_china(gcjLng, gcjLat)) {
       return [gcjLng, gcjLat];
     }

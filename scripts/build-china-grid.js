@@ -338,11 +338,11 @@ function renderUmd(data, sourceInfo) {
   var GRID = ${infoJson};
 
   function toNumber(value) {
-    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value === 'number') return isFinite(value) ? value : NaN;
     if (typeof value === 'string') {
       if (value.trim() === '') return NaN;
       var parsed = Number(value);
-      return Number.isFinite(parsed) ? parsed : NaN;
+      return isFinite(parsed) ? parsed : NaN;
     }
     return NaN;
   }
@@ -350,7 +350,7 @@ function renderUmd(data, sourceInfo) {
   function isInChina(lng, lat) {
     var x = toNumber(lng);
     var y = toNumber(lat);
-    if (Number.isNaN(x) || Number.isNaN(y)) return false;
+    if (x !== x || y !== y) return false;
     var b = GRID.bbox;
     if (!(x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3])) return false;
     var minX = b[0];

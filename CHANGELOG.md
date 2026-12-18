@@ -7,7 +7,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [3.0.0] - 2026-12-18
+## [2.2.0] - 2026-12-18
 
 ### Added
 
@@ -32,7 +32,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Reworked `index.js` comments and internal names for readability; remaining legacy
   functions preserve the 2.1.x formulas and rectangle behavior.
 - Modernized `package.json` metadata, repository URL, `exports`, `files`, `engines`
-  (Node >= 18) and explicit CommonJS/ESM entry points.
+  (Node >= 14) and explicit CommonJS/ESM entry points.
 - Rewrote Chinese `README.md` as the default README and added `README.en.md`.
 - Updated `LICENSE` copyright holder to include contributors.
 

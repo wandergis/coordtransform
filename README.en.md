@@ -112,7 +112,7 @@ isInChina(139.6917, 35.6895); // false — Tokyo
 
 ## Development
 
-Runtime supports Node.js >= 18. Development and test tooling require Node.js >= 20.19
+Runtime supports Node.js >= 14. Development and test tooling require Node.js >= 20.19
 (Node 22 is recommended; see `.nvmrc`).
 
 ```bash

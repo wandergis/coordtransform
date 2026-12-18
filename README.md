@@ -107,7 +107,7 @@ isInChina(139.6917, 35.6895); // false，东京
 
 ## 开发
 
-运行时支持 Node.js >= 18；开发和测试工具要求 Node.js >= 20.19（推荐 22，见 `.nvmrc`）。
+运行时支持 Node.js >= 14；开发和测试工具要求 Node.js >= 20.19（推荐 22，见 `.nvmrc`）。
 
 ```bash
 npm install

@@ -1,6 +1,6 @@
 {
   "name": "coordtransform",
-  "version": "3.0.0",
+  "version": "2.2.0",
   "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09 (China map coordinates).",
   "main": "index.js",
   "module": "index.mjs",
@@ -18,7 +18,11 @@
       "require": "./lib/china-grid.js",
       "default": "./lib/china-grid.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./index.js": "./index.js",
+    "./index": "./index.js",
+    "./index.mjs": "./index.mjs",
+    "./index.d.ts": "./index.d.ts"
   },
   "files": [
     "index.js",
@@ -70,7 +74,7 @@
   },
   "homepage": "https://github.com/wandergis/coordtransform#readme",
   "engines": {
-    "node": ">=18"
+    "node": ">=14"
   },
   "sideEffects": false,
   "devDependencies": {
@@ -80,5 +84,8 @@
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
