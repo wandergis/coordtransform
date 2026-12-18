@@ -1,0 +1,46 @@
+name: Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'examples/**'
+      - 'index.js'
+      - 'lib/china-grid.js'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Build static site
+        run: |
+          mkdir -p _site/examples _site/lib
+          cp examples/index.html examples/browser.html _site/examples/
+          cp index.js _site/
+          cp lib/china-grid.js _site/lib/
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=./examples/"><a href="./examples/">Open examples</a>' > _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

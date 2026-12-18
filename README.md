@@ -103,7 +103,7 @@ isInChina(139.6917, 35.6895); // false，东京
 - [`docs/parameters.md`](docs/parameters.md)：常量、单位、公式与来源
 - [`docs/accuracy.md`](docs/accuracy.md)：误差定义、逆变换与兼容性
 - [`docs/point-in-china.md`](docs/point-in-china.md)：中国范围网格构建与精度取舍
-- [`examples/`](examples/)：Node.js 和浏览器示例
+- [`examples/`](examples/)：Node.js 示例与 MapLibre 地图演示页
 
 ## 开发
 

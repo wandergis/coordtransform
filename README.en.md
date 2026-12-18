@@ -108,7 +108,7 @@ isInChina(139.6917, 35.6895); // false — Tokyo
 - [`docs/parameters.md`](docs/parameters.md) — constants, units, formulas and sources
 - [`docs/accuracy.en.md`](docs/accuracy.en.md) — error definitions, inverse methods and compatibility
 - [`docs/point-in-china.en.md`](docs/point-in-china.en.md) — China grid construction and trade-offs
-- [`examples/`](examples/) — Node.js and browser examples
+- [`examples/`](examples/) — Node.js example and MapLibre map demo
 
 ## Development
 
