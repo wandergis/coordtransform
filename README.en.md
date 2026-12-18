@@ -3,7 +3,7 @@
 **English** · [Chinese](README.md)
 
 `coordtransform` converts coordinates between **WGS-84**, **GCJ-02** (China's "Mars coordinates")
-and **BD-09** (Baidu coordinates), with an adaptive bbox grid for fast point-in-China checks.
+and **BD-09** (Baidu coordinates), with fast point-in-China checks.
 It has zero runtime dependencies and ships as CommonJS, ESM, browser UMD and TypeScript.
 
 ## Why this library exists
@@ -73,17 +73,16 @@ coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.9135957
 | Capability            | API                                                                                                                                     |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Coordinate conversion | `wgs84togcj02`, `gcj02towgs84`, `gcj02towgs84Exact`, `gcj02tobd09`, `bd09togcj02`, `wgs84tobd09`, `bd09towgs84`, `bd09towgs84Iterative` |
-| China range           | `out_of_china` (legacy rectangle); `isInChina`, `contains` (adaptive grid)                                                              |
+| China range           | `isInChina`, `contains` (grid); `out_of_china` keeps legacy rectangle behavior                                                          |
 | Other                 | `constants` read-only values                                                                                                            |
 
 ## Point-in-China check
 
-![Adaptive China bbox grid](docs/assets/china-bbox-grid.en.svg)
+![China range grid](docs/assets/china-bbox-grid.en.svg)
 
-The grid is built from the DataV GeoAtlas China boundary and a nine-dash line fill. It has
-299 leaf boxes across 5 levels and expects **GCJ-02** input. It is a coarse outer
-approximation: near the boundary it can accept points up to one cell outside. `out_of_china`
-keeps the legacy rectangle behavior and is independent from the grid.
+The grid covers China and the sea area inside the nine-dash line, and expects **GCJ-02**
+input. It is a coarse range approximation: near the boundary it can accept a few points
+outside. `out_of_china` keeps the legacy rectangle behavior.
 
 ```js
 const { isInChina } = require('coordtransform/china');

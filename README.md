@@ -3,7 +3,7 @@
 [English](README.en.md) · **简体中文**
 
 `coordtransform` 在 **WGS-84**、**GCJ-02**（国测局坐标 / 火星坐标）和 **BD-09**（百度坐标）
-之间转换坐标，并提供基于自适应 bbox 网格的中国范围点判定。零运行时依赖，支持
+之间转换坐标，并提供中国范围点判定。零运行时依赖，支持
 CommonJS、ESM、浏览器 UMD 和 TypeScript。
 
 ## 为什么需要这个库
@@ -72,16 +72,15 @@ coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.9135957
 | 能力     | 接口                                                                                                                                    |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 坐标转换 | `wgs84togcj02`、`gcj02towgs84`、`gcj02towgs84Exact`、`gcj02tobd09`、`bd09togcj02`、`wgs84tobd09`、`bd09towgs84`、`bd09towgs84Iterative` |
-| 中国范围 | `out_of_china`（旧矩形）；`isInChina`、`contains`（自适应网格）                                                                         |
+| 中国范围 | `isInChina`、`contains`（网格判定）；`out_of_china` 保留旧矩形行为                                                                      |
 | 其他     | `constants` 只读常量                                                                                                                    |
 
 ## 中国范围点判定
 
-![中国范围自适应 bbox 网格](docs/assets/china-bbox-grid.svg)
+![中国范围网格示意图](docs/assets/china-bbox-grid.svg)
 
-网格由 DataV GeoAtlas 中国边界和九段线填充面构建，共 299 个叶子 bbox（5 层），输入应为
-**GCJ-02**。它是粗粒度外包近似，边界附近可能多接受一个边界格之外的点；`out_of_china`
-保留旧矩形行为，和网格判定相互独立。
+网格覆盖中国范围及九段线内海域，输入应为 **GCJ-02**。它是粗粒度范围近似，边界附近可能
+把少量境外点判为境内；`out_of_china` 仍保留旧矩形行为。
 
 ```js
 const { isInChina } = require('coordtransform/china');
