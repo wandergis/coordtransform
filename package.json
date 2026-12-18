@@ -1,6 +1,6 @@
 {
   "name": "coordtransform",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Coordinate conversion between WGS-84, GCJ-02 and BD-09, with exact iterative inverse and China-range checks.",
   "main": "index.js",
   "module": "index.mjs",
