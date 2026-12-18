@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": []
   },
-  "include": ["index.d.ts", "lib/china-grid.d.ts", "test-d/types-usage.ts"]
+  "include": ["index.d.ts", "lib/china-grid.d.ts", "test/types-usage.ts"]
 }

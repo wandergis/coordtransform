@@ -44,7 +44,7 @@ npm run format:check && npm run lint && npm test && npm run test:types
 | `docs/`                   | 参数、精度、点判定说明与示意图   |
 | `examples/`               | Node 与浏览器示例                |
 | `scripts/`                | 中国范围网格与九段线填充构建脚本 |
-| `test/`、`test-d/`        | 单元测试与类型使用测试           |
+| `test/`                   | 单元测试与 TypeScript 用法测试   |
 | `.github/`                | CI 工作流                        |
 
 ## 报告问题
