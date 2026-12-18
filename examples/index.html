@@ -670,6 +670,12 @@
           overflow: hidden;
         }
 
+        /* iOS Safari zooms the page when a focused control is below 16px. */
+        .field input,
+        .upload-actions select {
+          font-size: 16px;
+        }
+
         .map-meta {
           bottom: 26px;
         }
