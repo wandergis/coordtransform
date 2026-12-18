@@ -15,7 +15,7 @@
  *    the boundary cells at maxDepth.
  *
  * Usage:
- *   node scripts/build-china-grid.js [--input=path] [--max-depth=8]
+ *   node scripts/build-china-grid.js [--input=path] [--max-depth=5]
  *     [--out-json=path] [--out-js=path]
  */
 
@@ -165,7 +165,7 @@ function segmentIntersectsRect(edge, bounds) {
 }
 
 function buildChinaGrid(geometry, options = {}) {
-  const maxDepth = options.maxDepth === undefined ? 8 : options.maxDepth;
+  const maxDepth = options.maxDepth === undefined ? 5 : options.maxDepth;
   if (!Number.isInteger(maxDepth) || maxDepth < 1) {
     throw new TypeError('maxDepth must be an integer >= 1');
   }
@@ -358,7 +358,7 @@ function main() {
   const inputPath = path.resolve(args.input || DEFAULT_INPUT);
   const outJson = path.resolve(args['out-json'] || DEFAULT_OUT_JSON);
   const outJs = path.resolve(args['out-js'] || DEFAULT_OUT_JS);
-  const maxDepth = args['max-depth'] === undefined ? 8 : Number(args['max-depth']);
+  const maxDepth = args['max-depth'] === undefined ? 5 : Number(args['max-depth']);
 
   const geometry = loadCountryGeometry(inputPath);
   const grid = buildChinaGrid(geometry, { maxDepth });

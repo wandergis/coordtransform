@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T03:39:30.833Z",
+  "generatedAt": "2026-12-18T03:48:19.985Z",
   "runtime": {
     "node": "v22.22.0",
     "platform": "darwin",
@@ -29,12 +29,77 @@
     },
     "speed": {
       "sampleCount": 500000,
-      "elapsedMs": 4.108171000000311,
-      "operationsPerSecond": 121708663.05223471,
+      "elapsedMs": 4.686576999999943,
+      "operationsPerSecond": 106687674.18096536,
       "sink": 513390
     }
   },
   "depths": [
+    {
+      "maxDepth": 4,
+      "internalNodeCount": 53,
+      "leafCount": 112,
+      "insideLeafCount": 29,
+      "boundaryLeafCount": 83,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 106
+      },
+      "cellSizeDegrees": [
+        3.849582187500001,
+        3.135381695625
+      ],
+      "childrenJsonBytes": 516,
+      "classification": {
+        "tp": 62464,
+        "fp": 39262,
+        "fn": 0,
+        "tn": 98274,
+        "precision": 0.6140416412716513,
+        "recall": 1,
+        "falsePositiveRate": 0.19631,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 29.573127000000113,
+        "operationsPerSecond": 16907241.496646535,
+        "sink": 264640
+      }
+    },
+    {
+      "maxDepth": 5,
+      "internalNodeCount": 136,
+      "leafCount": 280,
+      "insideLeafCount": 86,
+      "boundaryLeafCount": 194,
+      "leafDepthCounts": {
+        "3": 6,
+        "4": 23,
+        "5": 251
+      },
+      "cellSizeDegrees": [
+        1.9247910937500006,
+        1.5676908478125
+      ],
+      "childrenJsonBytes": 1380,
+      "classification": {
+        "tp": 62464,
+        "fp": 23372,
+        "fn": 0,
+        "tn": 114164,
+        "precision": 0.7277133137611259,
+        "recall": 1,
+        "falsePositiveRate": 0.11686,
+        "falseNegativeRate": 0
+      },
+      "speed": {
+        "sampleCount": 500000,
+        "elapsedMs": 31.887920000000122,
+        "operationsPerSecond": 15679918.916003242,
+        "sink": 223669
+      }
+    },
     {
       "maxDepth": 6,
       "internalNodeCount": 330,
@@ -64,8 +129,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 32.419054999999844,
-        "operationsPerSecond": 15423028.215967504,
+        "elapsedMs": 33.23453300000028,
+        "operationsPerSecond": 15044592.322088465,
         "sink": 196320
       }
     },
@@ -99,8 +164,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.651676999999836,
-        "operationsPerSecond": 14429316.076102244,
+        "elapsedMs": 34.54498899999999,
+        "operationsPerSecond": 14473879.265093997,
         "sink": 180423
       }
     },
@@ -135,8 +200,8 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.52813700000024,
-        "operationsPerSecond": 14480943.469379669,
+        "elapsedMs": 34.463494999999966,
+        "operationsPerSecond": 14508104.880250841,
         "sink": 171803
       }
     },
@@ -172,47 +237,9 @@
       },
       "speed": {
         "sampleCount": 500000,
-        "elapsedMs": 34.79609000000028,
-        "operationsPerSecond": 14369430.588321734,
+        "elapsedMs": 34.81484499999988,
+        "operationsPerSecond": 14361689.675769107,
         "sink": 167355
-      }
-    },
-    {
-      "maxDepth": 10,
-      "internalNodeCount": 7407,
-      "leafCount": 13738,
-      "insideLeafCount": 5634,
-      "boundaryLeafCount": 8104,
-      "leafDepthCounts": {
-        "3": 6,
-        "4": 23,
-        "5": 57,
-        "6": 134,
-        "7": 307,
-        "8": 653,
-        "9": 1381,
-        "10": 11177
-      },
-      "cellSizeDegrees": [
-        0.06014972167968752,
-        0.048990338994140625
-      ],
-      "childrenJsonBytes": 88852,
-      "classification": {
-        "tp": 62464,
-        "fp": 840,
-        "fn": 0,
-        "tn": 136696,
-        "precision": 0.9867306963225073,
-        "recall": 1,
-        "falsePositiveRate": 0.0042,
-        "falseNegativeRate": 0
-      },
-      "speed": {
-        "sampleCount": 500000,
-        "elapsedMs": 35.772861999999805,
-        "operationsPerSecond": 13977075.694978017,
-        "sink": 165158
       }
     }
   ],
@@ -227,22 +254,19 @@
         135.09567,
         53.563269
       ],
-      "maxDepth": 8,
+      "maxDepth": 5,
       "cellSizeDegrees": [
-        0.24059888671875007,
-        0.1959613559765625
+        1.9247910937500006,
+        1.5676908478125
       ],
-      "internalNodeCount": 1657,
-      "leafCount": 3056,
-      "insideLeafCount": 1180,
-      "boundaryLeafCount": 1876,
+      "internalNodeCount": 136,
+      "leafCount": 280,
+      "insideLeafCount": 86,
+      "boundaryLeafCount": 194,
       "leafDepthCounts": {
         "3": 6,
         "4": 23,
-        "5": 57,
-        "6": 134,
-        "7": 307,
-        "8": 2529
+        "5": 251
       },
       "source": {
         "name": "DataV GeoAtlas (country 100000.json)",
@@ -253,25 +277,25 @@
     },
     "classification": {
       "tp": 62464,
-      "fp": 3340,
+      "fp": 23372,
       "fn": 0,
-      "tn": 134196,
-      "precision": 0.9492432070998723,
+      "tn": 114164,
+      "precision": 0.7277133137611259,
       "recall": 1,
-      "falsePositiveRate": 0.0167,
+      "falsePositiveRate": 0.11686,
       "falseNegativeRate": 0
     },
     "speed": {
       "sampleCount": 500000,
-      "elapsedMs": 31.29782199999954,
-      "operationsPerSecond": 15975552.548033768,
-      "sink": 171803
+      "elapsedMs": 29.248646000000008,
+      "operationsPerSecond": 17094808.42292665,
+      "sink": 223669
     }
   },
   "polygonReferenceSpeed": {
     "sampleCount": 50000,
-    "elapsedMs": 749.6059169999999,
-    "operationsPerSecond": 66701.71468243627,
+    "elapsedMs": 764.022508,
+    "operationsPerSecond": 65443.09817636943,
     "sink": 22050
   }
 }

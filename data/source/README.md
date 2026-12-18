@@ -19,5 +19,5 @@
 - 如果使用自己的 DataV 快照，可以运行：
 
   ```bash
-  node scripts/build-china-grid.js --input=/path/to/100000.json --max-depth=8
+  node scripts/build-china-grid.js --input=/path/to/100000.json --max-depth=5
   ```

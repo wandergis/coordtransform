@@ -11,7 +11,7 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Optional `coordtransform/china` subpath: adaptive bbox quadtree for point-in-China
   tests, generated from a DataV GeoAtlas `100000.json` country boundary snapshot.
-  Default `maxDepth = 8`, 3,056 leaf bboxes, embedded UMD data, ESM entry and TypeScript
+  Default `maxDepth = 5`, 280 leaf bboxes, embedded UMD data, ESM entry and TypeScript
   declarations.
 - `scripts/build-china-grid.js` to rebuild the grid from a DataV snapshot with
   configurable `--max-depth`.

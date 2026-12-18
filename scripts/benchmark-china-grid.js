@@ -245,7 +245,7 @@ function main() {
   const currentSpeed = measureSpeed(currentBbox, speedPoints);
 
   const depthResults = [];
-  for (const maxDepth of [6, 7, 8, 9, 10]) {
+  for (const maxDepth of [4, 5, 6, 7, 8, 9]) {
     const grid = buildChinaGrid(geometry, { maxDepth });
     const classification = classify((lng, lat) => queryGrid(grid, lng, lat), samples, truth);
     const speed = measureSpeed((lng, lat) => queryGrid(grid, lng, lat), speedPoints);
