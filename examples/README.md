@@ -13,6 +13,7 @@
 - 切换 source CRS 时实时叠加显示，用于与底图对比确认原始坐标系；
 - 选择 target CRS 查看坐标预览，并导出为 GeoJSON / CSV / JSON；
 - 显示 `coordtransform` 的中国范围网格判定结果；
+- 顶部提供 GitHub 仓库入口（新标签页打开）；
 - 移动端布局。
 
 `browser.html` 保留为跳转到 `index.html` 的兼容入口。
@@ -51,8 +52,7 @@ https://wandergis.github.io/coordtransform/
 ```
 
 首次使用时在 GitHub 仓库 **Settings → Pages → Build and deployment** 中将 Source 设为
-**GitHub Actions**，然后运行 `Pages` workflow 即可。部署产物会把根目录的 `index.js`
-和 `lib/china-grid.js` 一起放到站点中，因此页面里的 `../index.js` 可以正常加载。
+**GitHub Actions**，然后运行 `Pages` workflow 即可。部署产物会把根目录的 `index.js`、`lib/china-grid.js` 放到站点中，并把地图页同时放到站点根路径（`/`）和 `/examples/`，因此这两个地址都可以直接访问，不会发生跳转。
 
 ### 数据文件上传与导出
 
