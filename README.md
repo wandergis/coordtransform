@@ -1,29 +1,28 @@
 ![coordtransform](docs/assets/readme-banner.svg)
 
-**English** · [Chinese](README.zh-CN.md)
+[English](README.en.md) · **简体中文**
 
-`coordtransform` converts coordinates between **WGS-84**, **GCJ-02** (China's "Mars coordinates")
-and **BD-09** (Baidu coordinates). It also includes an adaptive bbox grid for fast
-point-in-China checks. The library has no runtime dependencies and ships as CommonJS, ESM,
-browser UMD and TypeScript declarations.
+`coordtransform` 在 **WGS-84**、**GCJ-02**（国测局坐标 / 火星坐标）和 **BD-09**（百度坐标）
+之间转换坐标，并提供基于自适应 bbox 网格的快速中国范围点判定。库没有运行时依赖，
+支持 CommonJS、ESM、浏览器 UMD 和 TypeScript 类型声明。
 
-> **Version 3.0.0** adds the adaptive China grid as a public point-in-China predicate
-> (`isInChina` / `coordtransform/china`). The original `out_of_china` rectangle and
-> coordinate-conversion behavior are preserved. See [CHANGELOG.md](CHANGELOG.md).
+> **3.0.0 变更**：新增基于自适应网格的中国范围点判定接口（`isInChina` /
+> `coordtransform/china`）。原有 `out_of_china` 矩形和坐标转换行为保持不变，详见
+> [CHANGELOG.md](CHANGELOG.md)。
 
-## At a glance
+## 一眼看懂
 
-|                        |                                                                             |
-| ---------------------- | --------------------------------------------------------------------------- |
-| **Coordinate systems** | WGS-84, GCJ-02, BD-09                                                       |
-| **Input / output**     | `(lng, lat)` in decimal degrees → `[lng, lat]`                              |
-| **Runtime**            | Zero runtime dependencies; Node.js >= 18; browsers via UMD                  |
-| **Module formats**     | CommonJS, ESM, browser UMD/AMD, TypeScript                                  |
-| **Inverse modes**      | Fast one-step approximation and iterative numerical inverse                 |
-| **China range**        | Adaptive bbox grid built from DataV GeoAtlas boundary + nine-dash line fill |
-| **Package size**       | Core `index.js` is self-contained; grid data is embedded                    |
+| 项目            | 内容                                                        |
+| --------------- | ----------------------------------------------------------- |
+| **支持坐标系**  | WGS-84、GCJ-02、BD-09                                       |
+| **输入 / 输出** | `(lng, lat)` 十进制度 → `[lng, lat]`                        |
+| **运行环境**    | 运行时零依赖；Node.js >= 18；浏览器通过 UMD 直接引用        |
+| **模块格式**    | CommonJS、ESM、浏览器 UMD/AMD、TypeScript                   |
+| **逆向方式**    | 快速一步近似；固定点迭代数值逆                              |
+| **中国范围**    | 基于 DataV GeoAtlas 边界 + 九段线范围填充的自适应 bbox 网格 |
+| **包体积**      | 核心 `index.js` 自包含；网格数据已内嵌                      |
 
-## Quick start
+## 快速开始
 
 ```bash
 npm install coordtransform
@@ -48,7 +47,7 @@ const gcj = wgs84togcj02(116.404, 39.915);
 const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
 ```
 
-**Browser**
+**浏览器**
 
 ```html
 <script src="index.js"></script>
@@ -58,13 +57,12 @@ const wgs = gcj02towgs84Exact(gcj[0], gcj[1]);
 </script>
 ```
 
-All conversion functions take `(lng, lat)` and return `[lng, lat]`. Numeric strings are
-accepted; invalid input returns `[NaN, NaN]` rather than throwing. `isInChina` returns
-`false` for invalid input.
+所有转换函数接收 `(lng, lat)`，返回 `[lng, lat]`。支持数字字符串；非法输入返回
+`[NaN, NaN]`，不抛出异常。`isInChina` 对非法输入返回 `false`。
 
-### Example output
+### 示例输出
 
-Input `(116.404, 39.915)`:
+输入 `(116.404, 39.915)`：
 
 ```js
 coordtransform.bd09togcj02(116.404, 39.915); // [116.39762729119315, 39.90865673957631]
@@ -73,121 +71,111 @@ coordtransform.wgs84togcj02(116.404, 39.915); // [116.41024449916938, 39.9164042
 coordtransform.gcj02towgs84(116.404, 39.915); // [116.39775550083061, 39.91359571849836]
 ```
 
-## Supported conversions
+## 支持的转换
 
-| From / To  | WGS-84                              | GCJ-02         | BD-09         |
-| ---------- | ----------------------------------- | -------------- | ------------- |
-| **WGS-84** | —                                   | `wgs84togcj02` | `wgs84tobd09` |
-| **GCJ-02** | `gcj02towgs84`, `gcj02towgs84Exact` | —              | `gcj02tobd09` |
-| **BD-09**  | `bd09towgs84`                       | `bd09togcj02`  | —             |
+| 源坐标 / 目标坐标 | WGS-84                              | GCJ-02         | BD-09         |
+| ----------------- | ----------------------------------- | -------------- | ------------- |
+| **WGS-84**        | —                                   | `wgs84togcj02` | `wgs84tobd09` |
+| **GCJ-02**        | `gcj02towgs84`, `gcj02towgs84Exact` | —              | `gcj02tobd09` |
+| **BD-09**         | `bd09towgs84`                       | `bd09togcj02`  | —             |
 
-| Function                                                     | Purpose                                                            |
+| 函数                                                         | 用途                                                               |
 | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `wgs84togcj02(lng, lat)`                                     | WGS-84 → GCJ-02; identity outside the legacy China rectangle       |
+| `wgs84togcj02(lng, lat)`                                     | WGS-84 → GCJ-02；旧矩形外返回原值                                  |
 | `gcj02tobd09(lng, lat)`                                      | GCJ-02 → BD-09                                                     |
 | `bd09togcj02(bdLng, bdLat)`                                  | BD-09 → GCJ-02                                                     |
-| `gcj02towgs84(lng, lat)`                                     | GCJ-02 → WGS-84; fast one-step approximation                       |
-| `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)`    | GCJ-02 → WGS-84; fixed-point numerical inverse                     |
-| `wgs84tobd09(lng, lat)`                                      | WGS-84 → BD-09 through GCJ-02                                      |
-| `bd09towgs84(lng, lat)`                                      | BD-09 → WGS-84 through GCJ-02; uses the approximate inverse        |
-| `bd09towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | BD-09 → WGS-84 through GCJ-02; uses the iterative inverse          |
-| `out_of_china(lng, lat)`                                     | Legacy China rectangle predicate used by coordinate conversions    |
-| `isInChina(lng, lat)` / `contains(lng, lat)`                 | Whether a point is inside the adaptive China grid                  |
-| `getGridInfo()`                                              | Grid bbox, depth, leaf count, nine-dash fill metadata and checksum |
-| `constants`                                                  | Frozen `PI`, `X_PI`, `KRASOVSKY_A`, `KRASOVSKY_EE`, `CHINA_BOUNDS` |
+| `gcj02towgs84(lng, lat)`                                     | GCJ-02 → WGS-84；快速一步近似                                      |
+| `gcj02towgs84Exact(lng, lat, maxIterations?, tolerance?)`    | GCJ-02 → WGS-84；固定点迭代数值逆                                  |
+| `wgs84tobd09(lng, lat)`                                      | WGS-84 → BD-09，经 GCJ-02 中转                                     |
+| `bd09towgs84(lng, lat)`                                      | BD-09 → WGS-84，经 GCJ-02 中转，使用一步近似逆                     |
+| `bd09towgs84Iterative(lng, lat, maxIterations?, tolerance?)` | BD-09 → WGS-84，经 GCJ-02 中转，使用迭代逆                         |
+| `out_of_china(lng, lat)`                                     | 坐标转换使用的旧中国矩形判断                                       |
+| `isInChina(lng, lat)` / `contains(lng, lat)`                 | 判断是否在自适应中国网格之内                                       |
+| `getGridInfo()`                                              | 网格 bbox、深度、叶子数、九段线填充元数据和校验和                  |
+| `constants`                                                  | 只读的 `PI`、`X_PI`、`KRASOVSKY_A`、`KRASOVSKY_EE`、`CHINA_BOUNDS` |
 
-## Point-in-China check
+## 中国范围点判定
 
-The adaptive grid predicate is available from the main package and as the optional
-`coordtransform/china` subpath. It is independent from the legacy `out_of_china`
-rectangle used by coordinate conversions:
+自适应网格判定可以从主包或可选的 `coordtransform/china` 子路径使用；它与坐标转换
+使用的旧矩形 `out_of_china` 相互独立：
 
 ```js
 const { isInChina, contains, getGridInfo } = require('coordtransform/china');
 
-isInChina(116.404, 39.915); // true — Beijing
-isInChina(139.6917, 35.6895); // false — Tokyo
-isInChina(115, 10); // true — inside the nine-dash line fill
+isInChina(116.404, 39.915); // true，北京
+isInChina(139.6917, 35.6895); // false，东京
+isInChina(115, 10); // true，九段线范围内海域
 contains(115, 10); // true
 getGridInfo().leafCount; // 299
 
-// The grid expects GCJ-02 coordinates. Convert WGS-84 first:
+// 网格输入应为 GCJ-02；WGS-84 需先转换：
 const gcj = coordtransform.wgs84togcj02(116.404, 39.915);
 isInChina(gcj[0], gcj[1]); // true
 
-// The legacy rectangle and the grid are independent:
-coordtransform.out_of_china(106.9, 47.9); // false — legacy rectangle
-isInChina(106.9, 47.9); // false — adaptive grid
+// 旧矩形和网格相互独立：
+coordtransform.out_of_china(106.9, 47.9); // false，旧矩形
+isInChina(106.9, 47.9); // false，自适应网格
 ```
 
-In a browser, load `lib/china-grid.js` to get the `coordtransformChina` global; `index.js`
-also exposes the same functions on `coordtransform`.
+浏览器中加载 `lib/china-grid.js` 会得到全局对象 `coordtransformChina`；`index.js`
+也在 `coordtransform` 上暴露同一组函数。
 
-The grid expects **GCJ-02** coordinates. It is built from DataV GeoAtlas `100000.json`
-plus a derived South China Sea fill:
+网格输入应为 **GCJ-02** 坐标；它由 DataV GeoAtlas `100000.json` 和派生的南海九段线填充面构建：
 
-- root bbox: `[73.5023, 3.3971, 135.0957, 53.5633]`, coordinates rounded to 4 decimals;
-- 5-level quadtree, **299 leaf boxes**, max cell about `1.9248° × 1.5677°` (~174 km north–south);
-- **80.8% precision / 100% recall** against the DataV boundary plus nine-dash fill;
-- **100% coverage** on 10,000 sampled points inside the nine-dash fill;
-- about 14–17 million point queries per second in the benchmark.
+- 根 bbox：`[73.5023, 3.3971, 135.0957, 53.5633]`，坐标保留 4 位小数；
+- 5 层四叉树，**299 个叶子 bbox**，最大格子约 `1.9248° × 1.5677°`（南北约 174 km）；
+- 相对 DataV 边界 + 九段线填充，**精确率 80.8% / 召回率 100%**；
+- 九段线填充内部 10,000 个采样点覆盖率 **100%**；
+- 基准中每秒约 1,400–1,700 万次点查询。
 
-**Boundary warning:** the grid is an outer approximation with cells up to about
-`1.9248° × 1.5677°`; points near the boundary can be accepted up to one boundary cell
-beyond the DataV polygon. Do not use it as an exact national border. See [docs/point-in-china.md](docs/point-in-china.md)
-for the data source, construction, depth trade-offs and limitations.
+**边界提示**：网格是外包近似，最大格子约 `1.9248° × 1.5677°`，边界附近最多可能接受
+一个边界格之外的区域，不应作为精确国界使用。数据来源、构建方式、深度取舍和限制见
+[docs/point-in-china.md](docs/point-in-china.md)（[英文摘要](docs/point-in-china.en.md)）。
 
-## Accuracy and limitations
+## 精度与限制
 
-### WGS-84 → GCJ-02: offset, not error
+### WGS-84 → GCJ-02：偏移量不是误差
 
-WGS-84 → GCJ-02 applies an intentional nonlinear offset. Across 100,000 sampled points inside
-the legacy China rectangle, the offset is **19.84–709.42 m** (mean **387.61 m**). This is the GCJ-02
-offset itself, not a conversion error: the same physical location has coordinates hundreds
-of metres apart in the two systems.
+WGS-84 转 GCJ-02 会施加一个有意的非线性偏移。在旧矩形范围内采样 100,000 个点，
+偏移量为 **19.84–709.42 m**，均值 **387.61 m**。这是 GCJ-02 相对 WGS-84 的坐标偏移，
+不是转换误差；同一地点在两套坐标系下的经纬度本来就相差数百米。
 
-Neither GCJ-02 nor BD-09 has a public official algorithm specification. This library
-implements the widely used de facto reverse-engineered formula, so absolute error against
-the undisclosed official algorithm cannot be measured. Validate against authoritative map
-services or surveyed control points for production-critical work.
+GCJ-02 和 BD-09 没有公开的官方算法规范。本库实现的是社区广泛使用的反推公式，
+因此无法给出相对未公开官方算法的绝对误差。生产环境如需权威精度，应使用权威地图
+服务或实测控制点做交叉验证。
 
-### Inverse and round-trip errors
+### 逆变换与往返误差
 
-| Operation                     |         Mean |          P95 |          Max | Notes                                                                          |
-| ----------------------------- | -----------: | -----------: | -----------: | ------------------------------------------------------------------------------ |
-| `gcj02towgs84` (one-step)     |      0.823 m |      2.200 m |      4.778 m | Measured by forwarding the inverse result again against the input GCJ-02 point |
-| `gcj02towgs84Exact`           | 2.3 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | Fixed-point numerical inverse; default `maxIterations=10`, `tolerance=1e-9°`   |
-| `gcj02tobd09` → `bd09togcj02` |      0.058 m |            — |      0.222 m | BD-09 round trip                                                               |
+| 操作                          |         平均 |          P95 |         最大 | 说明                                                     |
+| ----------------------------- | -----------: | -----------: | -----------: | -------------------------------------------------------- |
+| `gcj02towgs84`（一步近似）    |      0.823 m |      2.200 m |      4.778 m | 将逆变换结果再次正变换后，与输入 GCJ-02 点的距离         |
+| `gcj02towgs84Exact`           | 2.3 × 10⁻⁸ m | 1.0 × 10⁻⁷ m | 5.4 × 10⁻⁷ m | 固定点数值逆；默认 `maxIterations=10`、`tolerance=1e-9°` |
+| `gcj02tobd09` → `bd09togcj02` |      0.058 m |            — |      0.222 m | BD-09 往返误差                                           |
 
-The one-step residual grows at higher latitudes because the longitude scale changes with
-`cos(latitude)`. Use `gcj02towgs84Exact` when sub-metre consistency matters. The
-default remains the fast one-step approximation.
+一步近似残差在高纬度地区更大，因为经度方向每度对应的地面距离随 `cos(纬度)` 减小。
+需要亚米级一致性时使用 `gcj02towgs84Exact`；默认值仍是快速的一步近似公式。
 
-### China-range grid
+### 中国范围网格
 
-The adaptive grid is a public point-in-China predicate; `out_of_china` and the GCJ-02
-gate in coordinate conversions keep the original rectangle so existing conversion
-results remain stable. The grid is coarse and intentionally favors speed and continuous
-coverage; it should not be treated as an exact national border. Detailed validation
-lives in [docs/accuracy.md](docs/accuracy.md) and [docs/parameters.md](docs/parameters.md).
+自适应网格作为公开的中国范围点判定接口提供；`out_of_china` 和坐标转换中的 GCJ-02
+范围判断保留原矩形，确保现有转换结果不变。网格是粗粒度外包近似，优先保证速度和连续
+覆盖，不应把它当作精确国界。详细校验见 [docs/accuracy.md](docs/accuracy.md) 和
+[docs/parameters.md](docs/parameters.md)。
 
-## Documentation
+## 文档
 
-Technical notes and reproducible checks are in `docs/`:
+实现细节和可复现的校验记录在 `docs/`：
 
-- [docs/parameters.md](docs/parameters.md) — constants, units, formulas, boundary notes and sources
-- [docs/accuracy.md](docs/accuracy.md) — error definitions, inverse methods and compatibility ([English summary](docs/accuracy.en.md))
-- [docs/point-in-china.md](docs/point-in-china.md) — DataV boundary, nine-dash fill and grid trade-offs ([English summary](docs/point-in-china.en.md))
-- [docs/degenerate-grid.md](docs/degenerate-grid.md) — evaluation of grid approximations for the GCJ-02 offset field
-- [docs/assets/](docs/assets/) — diagrams and charts
-- [examples/](examples/) — Node.js and browser examples
+- [docs/parameters.md](docs/parameters.md)：常量、单位、公式、边界条件和来源
+- [docs/accuracy.md](docs/accuracy.md)：误差定义、逆变换和兼容性（[英文摘要](docs/accuracy.en.md)）
+- [docs/point-in-china.md](docs/point-in-china.md)：DataV 边界、九段线填充和网格取舍（[英文摘要](docs/point-in-china.en.md)）
+- [docs/degenerate-grid.md](docs/degenerate-grid.md)：GCJ-02 偏移场的网格近似评估
+- [docs/assets/](docs/assets/)：示意图和图表
+- [examples/](examples/)：Node.js 和浏览器示例
 
-The detailed docs are currently written in Chinese, with English summaries for accuracy and the China grid.
+## 开发
 
-## Development
-
-Runtime supports Node.js >= 18. Development and test tooling require Node.js >= 20.19
-(Node 22 is recommended; see `.nvmrc`).
+运行时支持 Node.js >= 18；开发和测试工具要求 Node.js >= 20.19（推荐 22，见 `.nvmrc`）。
 
 ```bash
 npm install
@@ -200,10 +188,10 @@ npm run build:china-grid
 npm run benchmark:china-grid
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and
-[SECURITY.md](SECURITY.md).
+贡献说明见 [CONTRIBUTING.md](CONTRIBUTING.md)，行为准则见
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)，安全问题见 [SECURITY.md](SECURITY.md)。
 
-## Citation
+## 引用
 
 ```bibtex
 @misc{coordtransform,
@@ -215,8 +203,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 }
 ```
 
-Machine-readable metadata is in [CITATION.cff](CITATION.cff).
+机器可读的引用信息见 [CITATION.cff](CITATION.cff)。
 
-## License
+## 许可
 
 [MIT](LICENSE)
